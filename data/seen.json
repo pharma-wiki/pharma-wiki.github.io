@@ -1,0 +1,110 @@
+{
+  "kp_data0008_15211": {
+    "hash": "658b1855bc08b546a016c2f3905e1dcdbd267b9da60a0e30a8e0779d5a19a3b2",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "kp_data0008_15197": {
+    "hash": "39096053f3c3f200059706d28c32d2e0d9925eb54c3755351c51a33b77aafd0d",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "kp_data0009_44319": {
+    "hash": "ceb880070bb10519241689f35b0eee1280838329348b1dab41d3817e9ca16170",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0010_15321": {
+    "hash": "74733b3748780e58f8623ebe567fef5a0d72a6d34410c10df78144e9a7401ca3",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0010_15319": {
+    "hash": "8266281db07b38bcf8ca36c47faf28461f789c3bd4a0e1e2fac504ee1e8b70de",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0010_15316": {
+    "hash": "c42a297ae1e4c8edefc788b52f8afae3830a302c63a7506cb5c74cfc4ab7b7bd",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0010_15313": {
+    "hash": "e935b128112af513107ec77b0ce4500e58da8ae8a0836957021a416399e8f324",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0010_15310": {
+    "hash": "44466085587866e39ef18c77f9a668e007f95730d73fe2198573a39aa376c6a4",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0010_15306": {
+    "hash": "16321d7c9d532930364faba2af3d4182b48b940cdd9056664162f11147776c01",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0011_16047": {
+    "hash": "eaecce59cc3fc7ec701ed569141ee8f0ab48e858854fcdfb9f0591aa04ee05f8",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0011_16046": {
+    "hash": "5752b2fca0f635d64ac44d9607b6dac8a30233be6639932dcb2299665d9b38f1",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0011_16033": {
+    "hash": "77edc34db01ac0dd1c96813e43070551973b06f8387bdc9d9ef3989fb6fcfa69",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0011_16032": {
+    "hash": "4b9c005c9f92229331ec5c355be2d9b8989347cc6e3704fd1bb79d8a80b44056",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0011_16031": {
+    "hash": "6b2667c18ad92c2cd17d18bc7ed8e8fdaf20261c622e16cb419e90cb68153528",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0011_16022": {
+    "hash": "788abbbf7810d26ab0534d0854771f5c9fefcda5b8e384fab2aedf353990291b",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "mhra_2026-11-26-mhra-expectations-concerning-packaging-operations-to-minimise-the-ris": {
+    "hash": "a6b962ff5ada7e72ba5bb30c2a948f7bd01c225d0576d372367520992b6c13b1",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "mhra_2026-11-16-understanding-annex-1-a-harmonised-approach-to-interpretation": {
+    "hash": "14926d311b37bf6a661446a35d514e708d62a14d728b2ab64c33f5a2934d1bff",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "mhra_2026-06-29-use-of-ai-for-gxp-inspection-responses-setting-standards-without-stif": {
+    "hash": "58d15abf30921eac1554b3d73c1460d7aa235977ae9a27096e8ec71dad0af416",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  }
+}

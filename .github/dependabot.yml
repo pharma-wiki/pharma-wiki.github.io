@@ -1,0 +1,11 @@
+# 워크플로에 쓰는 부품과 파이썬 라이브러리에 새 버전이나 취약점이 있으면 알려 준다
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 14 }
+  - package-ecosystem: pip
+    directory: /collector
+    schedule: { interval: monthly }
+    cooldown: { default-days: 14 }

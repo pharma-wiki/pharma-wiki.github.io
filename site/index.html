@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 스크립트는 이 사이트의 파일만 실행되고, 어떤 데이터도 다른 서버로 보낼 수 없게 브라우저가 막는다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>파마위키 | 공정서와 제약 품질 소식</title>
+<meta name="description" content="USP, EP, BP, KP, JP 개정과 국내외 GMP, 데이터 완전성 소식을 한국어 요약과 변경대비표로 모은 제약 품질 포털입니다.">
+<meta property="og:title" content="파마위키">
+<meta property="og:description" content="국내외 공정서 개정과 제약 품질 소식을 한국어 변경대비표로">
+<meta property="og:image" content="https://pharma-wiki.github.io/img/og.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='rotate(-38 16 16)'%3E%3Crect x='2' y='9' width='28' height='14' rx='7' fill='%23fff' stroke='%2316181d' stroke-width='2'/%3E%3Cpath d='M16 10H9a6 6 0 0 0 0 12h7z' fill='%23e8452c'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="font/pretendard.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#view">본문으로 건너뛰기</a>
+<div class="strip" id="strip" hidden><div class="w"><span id="stripText"></span><a id="stripLink"></a><button type="button" id="stripClose" aria-label="알림 닫기">✕</button></div></div>
+<header class="w hd">
+  <a class="logo" href="#/"><span class="cap"></span>파마위키</a>
+  <div class="search">
+    <form role="search" id="searchForm"><input id="q" type="search" aria-label="소식 검색" placeholder="성분명, 시험법, 기관 이름으로 찾기" autocomplete="off"><button aria-label="검색"><svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg></button></form>
+    <div class="drop" id="drop" hidden></div>
+  </div>
+  <a class="pill" href="#/mine">내 품목 확인하기</a>
+</header>
+<nav class="gnb" aria-label="주 메뉴"><div class="w" id="gnb">
+  <a href="#/">홈</a><a href="#/pharm">공정서</a><a href="#/gmp">품질·GMP</a><a href="#/di">DI</a><a href="#/changes">변경대비표</a><a href="#/mine">내 품목</a>
+</div></nav>
+<main id="view" tabindex="-1"><p class="w loading">소식을 불러오고 있습니다.</p></main>
+<noscript><p class="w">이 사이트를 보려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
+<footer><div class="w">
+  <div><p>요약과 변경대비표는 AI 요약이며 판단은 원문 기준입니다. 공정서 본문은 싣지 않고 짧은 요약과 원문 링크만 제공합니다.</p><p>올린 품목 파일은 이 브라우저 안에서만 읽고 어떤 서버로도 보내지 않습니다.</p></div>
+  <div class="fb"><a href="#/status">수집 현황</a><button type="button" data-open="maker">제작자 정보</button></div>
+</div></footer>
+<dialog id="maker" aria-labelledby="mkT">
+  <button type="button" class="x" data-close aria-label="닫기">✕</button>
+  <img src="img/vials.webp" alt="" loading="lazy">
+  <h2 id="mkT">제작자 정보</h2>
+  <p>여러 나라에 흩어진 공정서와 품질 소식을 한국어로 한곳에서 볼 수 있게 만들었습니다. 틀린 내용이나 필요한 기능을 알려주시면 반영하겠습니다.</p>
+  <dl><dt>만든 사람</dt><dd>양민수</dd><dt>메일</dt><dd id="mkMail"></dd></dl>
+  <a class="btn full" id="mkSend">메일로 의견 보내기</a>
+  <button type="button" class="btn line full" id="mkCopy">메일 주소 복사</button>
+</dialog>
+<script src="vendor/xlsx.full.min.js" defer></script>
+<script src="match.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

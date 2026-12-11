@@ -1,0 +1,109 @@
+{
+  "sources": [
+    {
+      "id": "kp_final",
+      "ph": "KP",
+      "cat": "공정서",
+      "name": "식약처 제개정고시",
+      "url": "https://www.mfds.go.kr/brd/m_207/list.do",
+      "mode": "auto",
+      "last_attempt": "2026-12-11T23:36:00+09:00",
+      "last_success": "2026-12-11T23:36:00+09:00",
+      "error": null
+    },
+    {
+      "id": "kp_notice",
+      "ph": "KP",
+      "cat": "공정서",
+      "name": "식약처 입법/행정예고",
+      "url": "https://www.mfds.go.kr/brd/m_209/list.do",
+      "mode": "auto",
+      "last_attempt": "2026-12-11T23:36:00+09:00",
+      "last_success": "2026-12-11T23:36:00+09:00",
+      "error": null
+    },
+    {
+      "id": "guide_officer",
+      "ph": "식약처",
+      "cat": "품질·GMP, DI",
+      "name": "식약처 공무원지침서",
+      "url": "https://www.mfds.go.kr/brd/m_1059/list.do",
+      "mode": "auto",
+      "last_attempt": "2026-12-11T23:36:00+09:00",
+      "last_success": "2026-12-11T23:36:00+09:00",
+      "error": null
+    },
+    {
+      "id": "guide_public",
+      "ph": "식약처",
+      "cat": "품질·GMP, DI",
+      "name": "식약처 민원인안내서",
+      "url": "https://www.mfds.go.kr/brd/m_1060/list.do",
+      "mode": "auto",
+      "last_attempt": "2026-12-11T23:36:00+09:00",
+      "last_success": "2026-12-11T23:36:00+09:00",
+      "error": null
+    },
+    {
+      "id": "mhra",
+      "ph": "MHRA",
+      "cat": "품질·GMP, DI",
+      "name": "MHRA 실사관 블로그",
+      "url": "https://mhrainspectorate.blog.gov.uk/",
+      "mode": "auto",
+      "last_attempt": "2026-12-11T23:36:00+09:00",
+      "last_success": "2026-12-11T23:36:00+09:00",
+      "error": null
+    },
+    {
+      "id": "usp",
+      "ph": "USP",
+      "cat": "공정서",
+      "name": "USP-NF 공지",
+      "url": "https://www.uspnf.com/official-text/revision-bulletins",
+      "mode": "manual",
+      "last_success": "2026-12-10"
+    },
+    {
+      "id": "ep",
+      "ph": "EP",
+      "cat": "공정서",
+      "name": "EDQM 뉴스",
+      "url": "https://www.edqm.eu/en/newsroom-pheur",
+      "mode": "manual",
+      "last_success": "2026-12-10"
+    },
+    {
+      "id": "bp",
+      "ph": "BP",
+      "cat": "공정서",
+      "name": "BP 연간 신판",
+      "url": "https://www.pharmacopoeia.com/",
+      "mode": "manual",
+      "last_success": "2026-12-10"
+    },
+    {
+      "id": "jp",
+      "ph": "JP",
+      "cat": "공정서",
+      "name": "PMDA 의견모집",
+      "url": "https://www.pmda.go.jp/rs-std-jp/standards-development/jp/0003.html",
+      "mode": "manual",
+      "last_success": "2026-12-10"
+    },
+    {
+      "id": "ich",
+      "ph": "ICH",
+      "cat": "품질·GMP",
+      "name": "ICH 뉴스",
+      "url": "https://ich.org/news-events/news/",
+      "mode": "manual",
+      "last_success": "2026-12-11"
+    }
+  ],
+  "summary": {
+    "model": "gemini-4-hydrogen",
+    "pending": 0,
+    "error": null
+  }
+}
