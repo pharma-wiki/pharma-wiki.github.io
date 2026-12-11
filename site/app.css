@@ -71,7 +71,7 @@ time{font-variant-numeric:tabular-nums}
 .pill:hover{border-color:#16181d}
 .gnb{border-block:1px solid #e7eaf0;position:sticky;top:0;background:#fff;z-index:8}
 .gnb .w{display:flex;gap:38px;font-weight:700;font-size:17px;overflow-x:auto;scrollbar-width:none}
-.gnb a{position:relative;line-height:56px;white-space:nowrap}
+.gnb a{flex:none;position:relative;line-height:56px;white-space:nowrap}
 .gnb a::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#1746d1;transform:scaleX(0);transition:transform .2s}
 .gnb a:hover::after,.gnb a[aria-current]::after{transform:none}
 .gnb a[aria-current]{color:#1746d1}
@@ -278,6 +278,18 @@ details summary{cursor:pointer;padding:8px 0}
 .dropz b{display:block;padding:0 16px}
 .up details{margin-top:12px}
 
+/* 주간 메일 */
+.join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+.join .sum{margin:16px 0 22px}
+.letter{background:#dfe9ff;border-radius:18px;padding:22px;display:grid;gap:10px}
+.letter>p{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#3c4350}
+.letter>p b{font-size:22px;font-weight:900;letter-spacing:-.07em;color:#1746d1}
+.letter a{background:#fff;border-radius:12px;padding:16px 18px;display:grid;gap:6px;justify-items:start}
+.letter a:hover>b{text-decoration:underline}
+.letter a>b{font-size:17px;line-height:1.4}
+#privacy{scroll-margin-top:72px}
+#privacy th{width:150px;border-bottom:1px solid #e3e6ee;padding:10px 8px;vertical-align:top}
+
 /* 바닥글과 제작자 정보 */
 footer{margin-top:80px;border-top:1px solid #e7eaf0;padding:26px 0 40px;font-size:14px;color:#5b616e}
 footer .w{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
@@ -384,6 +396,8 @@ dialog dd{font-weight:600}
 .cover img{height:170px}
 .sum{font-size:17px}
 .up{grid-template-columns:minmax(0,1fr)}
+.join{grid-template-columns:minmax(0,1fr);gap:28px}
+#privacy th{width:104px}
 .up details,.up .err{grid-column:auto}
 .dropz img{max-height:170px;object-fit:cover}
 .grp{padding:16px 14px}

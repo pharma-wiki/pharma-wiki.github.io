@@ -42,6 +42,16 @@ python -m collector.main   # GEMINI_API_KEY 환경변수가 있어야 요약까�
 
 요약 모델은 `collector/config.json`의 `summary_models`에서 바꿉니다. 앞 모델이 한도에 걸리거나 검증에 실패하면 다음 모델을 씁니다.
 
+## 주간 메일
+
+`mailer/Code.gs`는 파마위키 전용 구글 계정의 Apps Script에서 돕니다. 월요일 아침에 그 주 새 소식을 보내고, 하루 한도(100명)를 넘으면 다음 날 이어 보냅니다. 신청자 명단은 그 계정의 비공개 시트에만 있고 이 저장소에는 없습니다.
+
+1. [script.new](https://script.new)에 `mailer/Code.gs` 내용을 붙여 넣고 `setup`을 한 번 실행합니다.
+2. 웹 앱으로 배포합니다. 실행 계정은 본인, 접근 권한은 모든 사용자입니다.
+3. 배포 주소(`/exec`로 끝남)를 `site/app.js`의 `MAIL`에 넣습니다.
+
+코드를 고치면 `node --test mailer/test.mjs`로 확인하고, 배포 관리에서 같은 배포를 새 버전으로 바꿉니다. 새 배포를 따로 만들면 주소가 바뀝니다.
+
 ## 사용한 것
 
 - [SheetJS CE](https://sheetjs.com) 0.20.3 (Apache-2.0), `site/vendor/`
