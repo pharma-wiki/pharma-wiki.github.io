@@ -30,25 +30,26 @@ function world({ at = '2026-12-12T15:00:00+09:00', quota = 100 } = {}) {
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => w.props.get(k) ?? null, setProperty: (k, v) => void w.props.set(k, v) }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, tryLock: () => true, releaseLock() {} }) },
     MailApp: { getRemainingDailyQuota: () => w.quota, sendEmail: m => { if (w.failTo.has(m.to)) throw new Error('Invalid email: ' + m.to); if (w.quota < 1) throw new Error('한도 초과'); w.quota--; w.mails.push(m); w.onMail?.(m); } },
-    ScriptApp: { getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/X/exec' }), getProjectTriggers: () => [...w.triggers], deleteTrigger: t => { w.triggers = w.triggers.filter(x => x !== t); },
+    ScriptApp: { getProjectTriggers: () => [...w.triggers], deleteTrigger: t => { w.triggers = w.triggers.filter(x => x !== t); },
       newTrigger: fn => { const t = { fn, getUniqueId: () => 'trigger-1' }, b = new Proxy({}, { get: (_, k) => k === 'create' ? () => void w.triggers.push(t) : () => b }); return b; } },
     Session: { getActiveUser: () => ({ getEmail: () => w.owner ? 'o@x' : '' }), getEffectiveUser: () => ({ getEmail: () => 'o@x' }) },
     UrlFetchApp: { fetch: () => ({ getResponseCode: () => w.web, getContentText: () => JSON.stringify(w.data) }) },
-    HtmlService: { createHtmlOutput: h => { const o = { h, setTitle: () => o, addMetaTag: () => o }; return o; } },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => { const o = { s, setMimeType: () => o }; return o; } },
     Utilities: { getUuid: () => `00000000-0000-4000-8000-${String(++uid).padStart(12, '0')}`,
       formatDate: (d, _tz, f) => { const k = new Date(d.getTime() + 9 * 36e5); return f === 'u' ? String(k.getUTCDay() || 7) : k.toISOString().slice(0, 10); } } });
   vm.runInContext(code, g);
   w.g = g; w.people = () => w.sheets.get('신청자').v.slice(1); w.log = () => w.sheets.get('기록').v.slice(1).map(r => r[1]);
   w.key = m => w.people().find(r => r[0] === m)[7];
-  w.join = m => { const r = g.subscribe(m, true); assert.ok(r.ok, r.msg); assert.ok(g.finish('join', w.key(m)).ok); };
+  w.join = m => { const r = g.subscribe_(m, true); assert.ok(r.ok, r.msg); assert.ok(g.finish_('join', w.key(m)).ok); };
   w.to = t => { w.now = Date.parse(t + 'T08:20:00+09:00'); w.quota = quota; w.mails = []; g.daily({ triggerUid: 'trigger-1' }); return w.mails.map(m => m.to); };
-  g.setup(); g.doGet({});
+  w.post = q => JSON.parse(g.doPost({ postData: { contents: typeof q === 'string' ? q : JSON.stringify(q) } }).s);
+  g.setup();
   return w;
 }
 const many = (w, n) => { const s = w.sheets.get('신청자'); for (let i = 0; i < n; i++) s.v.push([`u${i}@a.kr`, '구독', new Date(w.now), new Date(w.now), 'W2026-12-07', 1, new Date(w.now), `10000000-0000-4000-8000-${String(i).padStart(12, '0')}`]); };
 
 test('확인해야 구독되고, 월요일에 새 소식만 한 번 간다', () => {
-  const w = world(); w.join('a@b.kr'); w.g.subscribe('wait@b.kr', true);
+  const w = world(); w.join('a@b.kr'); w.g.subscribe_('wait@b.kr', true);
   assert.deepEqual(w.to('2026-12-13'), [], '일요일에는 보내지 않는다');
   assert.deepEqual(w.to('2026-12-14'), ['a@b.kr']);
   const m = w.mails[0];
@@ -99,45 +100,52 @@ test('계속 실패하는 주소가 있어도 다음 호가 막히지 않는다'
 
 test('수신 거부하면 주소가 바로 지워지고, 발송 중이어도 줄이 밀리지 않는다', () => {
   const w = world(); ['a@b.kr', 'b@b.kr', 'c@b.kr'].forEach(w.join); const kb = w.key('b@b.kr');
-  w.onMail = m => { if (m.to === 'a@b.kr') w.g.finish('stop', kb); };
+  w.onMail = m => { if (m.to === 'a@b.kr') w.g.finish_('stop', kb); };
   assert.deepEqual(w.to('2026-12-14'), ['a@b.kr', 'c@b.kr']);
   assert.ok(!JSON.stringify(w.people()).includes('b@b.kr'));
   w.onMail = null; w.to('2026-12-15'); assert.equal(w.people().length, 2);
-  assert.ok(w.g.finish('stop', kb).ok, '두 번 눌러도 오류가 아니다'); assert.equal(w.g.finish('join', kb).ok, false);
+  assert.ok(w.g.finish_('stop', kb).ok, '두 번 눌러도 오류가 아니다'); assert.equal(w.g.finish_('join', kb).ok, false);
 });
 
-test('링크를 여는 것만으로는 구독도 거부도 되지 않는다', () => {
-  const w = world(); w.g.subscribe('a@b.kr', true); const k = w.key('a@b.kr');
-  assert.ok(w.g.doGet({ parameter: { a: 'join', k } }).h.includes('구독 시작하기')); assert.equal(w.people()[0][1], '대기');
-  w.g.finish('join', k); w.g.doGet({ parameter: { a: 'stop', k } }); assert.equal(w.people()[0][1], '구독');
-  assert.ok(!w.g.doGet({ parameter: { a: 'stop', k: "'<script>" } }).h.includes("'<script>"));
+test('사이트에서 온 요청으로 신청, 확인, 수신 거부가 된다', () => {
+  const w = world(); assert.ok(w.post({ act: 'subscribe', mail: 'a@b.kr', agree: true }).ok); const key = w.key('a@b.kr');
+  assert.ok(w.mails[0].body.includes('https://pharma-wiki.github.io/mail.html?a=join&k=' + key));
+  w.g.doGet({ parameter: { a: 'join', k: key } }); assert.equal(w.people()[0][1], '대기', '링크를 여는 것만으로는 바뀌지 않는다');
+  assert.ok(w.post({ act: 'join', key }).ok); assert.equal(w.people()[0][1], '구독');
+  assert.ok(w.post({ act: 'stop', key }).ok); assert.equal(w.people()[0][0], '');
+});
+
+test('이상한 요청은 거절하고 오류를 내지 않는다', () => {
+  const w = world();
+  for (const q of ['', '{', 'null', '[]', '1', {}, { act: 'setup' }, { act: 'join' }, { act: 'stop', key: '<script>' }, { act: 'subscribe' }, { act: 'subscribe', mail: ['a@b.kr'], agree: 1 }]) assert.equal(w.post(q).ok, false, JSON.stringify(q));
+  assert.equal(JSON.parse(w.g.doPost().s).ok, false); assert.equal(w.mails.length, 0); assert.equal(w.people().length, 0);
 });
 
 test('잘못된 신청과 장난 신청을 막는다', () => {
   const w = world(), n = () => w.mails.length;
-  for (const m of ['', 'abc', 'a@b', 'a@b.kr,c@d.kr', '=1+1@b.kr', '+a@b.kr', 'a b@c.kr', 'a@b.kr\nBcc: c@d.kr', null, { x: 1 }]) assert.equal(w.g.subscribe(m, true).ok, false, String(m));
-  assert.equal(w.g.subscribe('a@b.kr', false).ok, false); assert.equal(w.g.subscribe('a@b.kr', 'true').ok, false); assert.equal(n(), 0);
-  w.g.subscribe('A@b.kr ', true); w.g.subscribe('a@b.kr', true); assert.equal(n(), 1, '10분 안에는 다시 보내지 않는다');
-  for (let i = 0; i < 5; i++) { w.now += 700000; w.g.subscribe('a@b.kr', true); } assert.equal(n(), 3, '한 주소에 세 번까지');
-  for (let i = 0; i < 40; i++) w.g.subscribe(`x${i}@b.kr`, true);
+  for (const m of ['', 'abc', 'a@b', 'a@b.kr,c@d.kr', '=1+1@b.kr', '+a@b.kr', 'a b@c.kr', 'a@b.kr\nBcc: c@d.kr', null, { x: 1 }]) assert.equal(w.g.subscribe_(m, true).ok, false, String(m));
+  assert.equal(w.g.subscribe_('a@b.kr', false).ok, false); assert.equal(w.g.subscribe_('a@b.kr', 'true').ok, false); assert.equal(n(), 0);
+  w.g.subscribe_('A@b.kr ', true); w.g.subscribe_('a@b.kr', true); assert.equal(n(), 1, '10분 안에는 다시 보내지 않는다');
+  for (let i = 0; i < 5; i++) { w.now += 700000; w.g.subscribe_('a@b.kr', true); } assert.equal(n(), 3, '한 주소에 세 번까지');
+  for (let i = 0; i < 40; i++) w.g.subscribe_(`x${i}@b.kr`, true);
   assert.equal(n(), 30, '하루 상한');
 });
 
 test('이미 구독 중인지 화면으로 알 수 없다', () => {
-  const w = world(); w.join('a@b.kr'); const a = w.g.subscribe('a@b.kr', true), b = w.g.subscribe('new@b.kr', true);
+  const w = world(); w.join('a@b.kr'); const a = w.g.subscribe_('a@b.kr', true), b = w.g.subscribe_('new@b.kr', true);
   assert.deepEqual({ ...a }, { ...b }); assert.equal(w.mails.length, 2);
 });
 
 test('확인하지 않은 신청은 7일 뒤 지운다', () => {
-  const w = world(); w.g.subscribe('a@b.kr', true);
+  const w = world(); w.g.subscribe_('a@b.kr', true);
   w.to('2026-12-19'); assert.equal(w.people().length, 1); w.to('2026-12-20'); assert.equal(w.people().length, 0);
 });
 
 test('방문자는 운영자 기능을 부를 수 없다', () => {
   const w = world(); w.owner = false;
   for (const f of ['setup', 'sample', 'daily']) assert.throws(() => w.g[f]({ triggerUid: 'guess' }), /권한/);
-  // _로 끝나지 않는 이름은 방문자가 부를 수 있으므로, 새로 생기면 여기서 걸리게 한다
-  assert.deepEqual([...code.matchAll(/^function (\w+)\(/gm)].map(m => m[1]).filter(n => !n.endsWith('_')).sort(), ['daily', 'doGet', 'finish', 'sample', 'setup', 'subscribe']);
+  // _로 끝나지 않는 함수는 밖에서 불릴 수 있으므로, 새로 생기면 여기서 걸리게 한다
+  assert.deepEqual([...code.matchAll(/^function (\w+)\(/gm)].map(m => m[1]).filter(n => !n.endsWith('_')).sort(), ['daily', 'doGet', 'doPost', 'sample', 'setup']);
 });
 
 test('요약이 없는 새 글은 기다렸다 싣고, 오래된 글은 싣지 않는다', () => {

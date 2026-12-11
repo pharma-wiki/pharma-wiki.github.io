@@ -16,8 +16,6 @@ const LIB=[
   ['WHO','TRS 1033 Annex 4 데이터 완전성 가이드라인','2021','데이터 거버넌스와 전산시스템, 검토와 승인까지 다루는 기준','https://www.who.int/publications/m/item/annex-4-trs-1033'],
   ['FDA','데이터 완전성과 의약품 CGMP 준수 질의응답','2018-12','18개 질의응답으로 정리한 FDA의 해석','https://www.fda.gov/regulatory-information/search-fda-guidance-documents/data-integrity-and-compliance-drug-cgmp-questions-and-answers'],
   ['MHRA','GxP 데이터 완전성 지침과 정의','2018-03','GxP 전 분야에 적용하는 용어와 기대 수준','https://www.gov.uk/government/publications/guidance-on-gxp-data-integrity']];
-// 주간 메일 신청 화면(구글 Apps Script). 비어 있으면 메일 메뉴가 보이지 않는다. 코드는 mailer/Code.gs
-const MAIL='https://script.google.com/macros/s/AKfycbybxT5oJmC2F57moBPL0xsJ2XZY-pgOWWeenUzqs8ReTCjyCaUo5rxviTZaw18tq9E28w/exec';
 const TPL='href="template.xlsx" download="공정서_품목_템플릿.xlsx"';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -133,7 +131,8 @@ const pages={
     <section class="w top">
       <div class="side"><a class="brief" href="#/pharm">${img('blister')}<span><b>시행을 앞둔 개정 ${s.length}건</b>${s[0]?`가장 가까운 시행일 ${fmt(s[0].eff)}`:'시행일이 정해지면 알려 드립니다'}</span></a>
       <a class="mini" href="#/changes">변경대비표 모아보기${img('compare')}</a>
-      <a class="lnk" ${TPL}><span class="spine" style="--c:#0b8462;--t:#fff">XLSX</span>품목 양식 내려받기</a>${MAIL?'<a class="lnk" href="#/mail"><span class="spine" style="--c:#1746d1;--t:#fff">MAIL</span>월요일마다 메일로 받기</a>':''}</div>
+      <a class="lnk" ${TPL}><span class="spine" style="--c:#0b8462;--t:#fff">XLSX</span>품목 양식 내려받기</a>
+      <a class="lnk" href="#/mail"><span class="spine" style="--c:#1746d1;--t:#fff">MAIL</span>월요일마다 메일로 받기</a></div>
       <div class="mid"><div class="tabs" role="tablist" aria-label="소식 종류"></div><div class="rail"></div><button type="button" class="nx" aria-label="다음 소식 보기">›</button></div>
     </section>
     <section class="w sec"><div class="sh"><h2>시행일이 정해진 개정</h2><a href="#/pharm">시행 달력 보기</a></div>${s.length?`<div class="cards">${s.slice(0,4).map(n=>`<a class="tile" href="${link(n)}" style="--c:${org(n.ph).c}"><span class="in">${spine(n.ph)}<b>${esc(n.title)}</b></span>${art(n)}<span class="ft">${when(n)}</span></a>`).join('')}</div>`:empty('시행 예정인 개정이 없습니다.')}</section>
@@ -216,12 +215,11 @@ const pages={
     return '내 품목';
   },
   mail(to){
-    if(!MAIL)return pages.lost();
     const week=N.filter(n=>!n.postedNote&&left(n.posted)>=-7&&left(n.posted)<=0),L=(week.length?week:N).slice(0,3);
     view.innerHTML=`<div class="w page"><div class="join"><div><h1>새 소식을<br>월요일 아침에 보내 드립니다</h1>
       <p class="sum">공정서 개정과 국내외 품질 소식을 짧게 요약해 보냅니다. 새 소식이 없는 주에는 보내지 않고, 메일 아래쪽에서 언제든 수신을 거부할 수 있습니다.</p>
-      <a class="btn" href="${safe(MAIL)}" target="_blank" rel="noopener">메일 주소 등록하기</a>
-      <p class="ai">구글 화면이 새 창으로 열립니다. 회사에서 열리지 않으면 휴대폰으로 신청해 주세요. 신청한 뒤 받은 확인 메일의 단추를 눌러야 구독이 시작됩니다.</p></div>
+      <a class="btn" href="mail.html">메일 주소 등록하기</a>
+      <p class="ai">신청한 뒤 받은 확인 메일의 단추를 눌러야 구독이 시작됩니다. 회사 네트워크에서 신청이 안 되면 휴대폰으로 해 주세요.</p></div>
       <div class="letter" aria-label="메일 예시"><p><b>파마위키</b><span>메일은 이렇게 갑니다</span></p>${L.map(n=>`<a href="${link(n)}">${spine(n.ph)}<b>${esc(n.title)}</b><span class="rs">${esc(n.sum||WAIT)}</span>${when(n)}</a>`).join('')}</div></div>
       <section class="sec doc" id="privacy"><h2>개인정보 안내</h2><div class="scroll"><table><tbody>
       <tr><th scope="row">모으는 정보</th><td>메일 주소. 그 밖에 신청하고 확인한 시각을 함께 남깁니다.</td></tr>
@@ -325,8 +323,6 @@ const mail=['didandcl','naver.com'].join('@');
 $('#mkMail').textContent=mail;
 $('#mkSend').href=`mailto:${mail}?subject=${encodeURIComponent('파마위키 의견')}`;
 $('#mkCopy').onclick=async e=>{try{await navigator.clipboard.writeText(mail);e.target.textContent='복사했습니다'}catch{e.target.textContent='위 주소를 직접 복사해 주세요'}};
-
-if(MAIL)$$('.ml').forEach(a=>a.hidden=false);
 
 const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error(`${f} ${r.status}`);return r.json()};
 (async()=>{

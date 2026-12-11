@@ -1,8 +1,9 @@
 /* 파마위키 주간 메일. pharmawiki.news@gmail.com 계정의 Apps Script에서 돈다.
    이 파일에는 비밀값이 없다. 신청자 명단은 그 계정의 비공개 구글 시트에만 있다.
 
-   주의: 이름이 _로 끝나지 않는 함수는 신청 화면을 연 누구나 부를 수 있다.
-   그래서 setup, sample, daily는 본인이나 예약 실행인지 먼저 확인한다. */
+   신청 화면은 사이트의 mail.html이고, 여기서는 doPost로 받은 요청만 처리한다.
+   구글이 만들어 주는 화면은 구글 계정을 여러 개 로그인한 브라우저에서 열리지 않아 쓰지 않는다.
+   setup, sample, daily는 본인이나 예약 실행인지 먼저 확인한다. */
 
 const SITE = 'https://pharma-wiki.github.io/';
 const CONTACT = 'pharmawiki.news@gmail.com';
@@ -126,21 +127,20 @@ function cleanup_() {
   } finally { lock.releaseLock(); }
 }
 
-// ── 신청 화면 ────────────────────────────────────────────
-function doGet(e) {
-  const url = ScriptApp.getService().getUrl();
-  if (/\/exec$/.test(url)) props_().setProperty('URL', url);
-  const q = (e && e.parameter) || {}, key = /^[0-9a-f-]{36}$/.test(q.k || '') ? q.k : '';
-  // 회사 메일 보안 프로그램이 링크를 미리 열어 보므로, 여는 것만으로는 아무것도 바뀌지 않고 단추를 눌러야 처리된다
-  const body = q.a === 'join' && key ? button_('주간 메일을 받으시겠습니까?', '아래 단추를 누르면 구독이 시작됩니다.', '구독 시작하기', 'join', key)
-    : q.a === 'stop' && key ? button_('수신을 거부하시겠습니까?', '아래 단추를 누르면 메일 주소를 명단에서 바로 지웁니다.', '수신 거부하기', 'stop', key)
-    : form_();
-  return HtmlService.createHtmlOutput(shell_(body)).setTitle('파마위키 주간 메일')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+// ── 사이트에서 온 신청, 확인, 수신 거부 ──────────────────
+// 메일 속 링크를 여는 것만으로는 요청이 오지 않는다. 회사 메일 보안 프로그램이 링크를 미리 열어 보기 때문에,
+// 열린 화면에서 단추를 눌러야 요청이 온다
+function doPost(e) {
+  let q = null;
+  try { q = JSON.parse(e.postData.contents); } catch (x) { /* 아래에서 거절한다 */ }
+  const r = !q ? { ok: false, msg: '요청이 올바르지 않습니다.' } : q.act === 'subscribe' ? subscribe_(q.mail, q.agree) : finish_(q.act, q.key);
+  return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
 
+function doGet() { return ContentService.createTextOutput('파마위키 주간 메일은 ' + SITE + 'mail.html 에서 신청할 수 있습니다.'); }
+
 // 이미 구독 중인지는 화면에 알려 주지 않는다. 남의 주소를 넣어 구독 여부를 알아낼 수 있기 때문이다
-function subscribe(mail, agree) {
+function subscribe_(mail, agree) {
   const DONE = { ok: true, msg: '확인 메일을 보냈습니다. 메일 안의 단추를 눌러야 구독이 시작됩니다. 10분이 지나도 오지 않으면 스팸함을 확인해 주세요. 이미 구독 중인 주소에는 다시 보내지 않습니다.' };
   mail = String(mail || '').trim().toLowerCase();
   if (agree !== true) return { ok: false, msg: '개인정보 수집과 이용에 동의해야 신청할 수 있습니다.' };
@@ -167,7 +167,7 @@ function subscribe(mail, agree) {
   } finally { lock.releaseLock(); }
 }
 
-function finish(act, key) {
+function finish_(act, key) {
   if (!/^[0-9a-f-]{36}$/.test(String(key)) || !['join', 'stop'].includes(act)) return { ok: false, msg: '주소가 올바르지 않습니다.' };
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return { ok: false, msg: '잠시 뒤 다시 눌러 주세요.' };
@@ -228,37 +228,6 @@ function confirm_(u) {
   };
 }
 
-// ── 화면 조각 ────────────────────────────────────────────
-function form_() {
-  return `<h1>주간 메일 받기</h1><p>공정서 개정과 국내외 품질 소식을 요약해 월요일 아침에 보내 드립니다. 새 소식이 없는 주에는 보내지 않습니다.</p>
-<form id="f"><label for="m">메일 주소</label><input id="m" type="email" required maxlength="100" autocomplete="email" placeholder="name@company.com">
-<div class="box"><h2>개인정보 수집과 이용 안내</h2><dl><dt>모으는 정보</dt><dd>메일 주소</dd><dt>쓰는 곳</dt><dd>주간 메일과 확인 메일 발송</dd><dt>보관 기간</dt><dd>수신을 거부할 때까지. 확인하지 않은 신청은 7일</dd><dt>보관하는 곳</dt><dd>운영자의 구글 계정(Google LLC, 국외 서버일 수 있음)</dd></dl>
-<p>동의하지 않을 수 있으며, 그 경우 메일을 보내 드릴 수 없습니다.</p></div>
-<label class="ck"><input id="a" type="checkbox" required> 개인정보 수집과 이용에 동의합니다</label>
-<button>신청하기</button></form><p id="r" role="status"></p>
-<script>const $=i=>document.getElementById(i);$('f').onsubmit=e=>{e.preventDefault();const b=$('f').querySelector('button');b.disabled=true;$('r').className='';$('r').textContent='보내는 중입니다.';
-google.script.run.withSuccessHandler(x=>{$('r').textContent=x.msg;$('r').className=x.ok?'ok':'no';b.disabled=false;if(x.ok)$('f').hidden=true}).withFailureHandler(()=>{$('r').textContent='신청하지 못했습니다. 잠시 뒤 다시 눌러 주세요.';$('r').className='no';b.disabled=false}).subscribe($('m').value,$('a').checked)}</script>`;
-}
-
-function button_(h, p, label, act, key) {
-  return `<h1>${h}</h1><p id="p">${p}</p><button id="b">${label}</button><p id="r" role="status"></p>
-<script>const $=i=>document.getElementById(i);$('b').onclick=()=>{$('b').disabled=true;$('r').className='';$('r').textContent='처리하는 중입니다.';
-google.script.run.withSuccessHandler(x=>{$('r').textContent=x.msg;$('r').className=x.ok?'ok':'no';$('b').hidden=$('p').hidden=true}).withFailureHandler(()=>{$('r').textContent='처리하지 못했습니다. 잠시 뒤 다시 눌러 주세요.';$('r').className='no';$('b').disabled=false}).finish('${act}','${key}')}</script>`;
-}
-
-function shell_(body) {
-  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:#16181d;background:#fff;font:16px/1.6 Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
-main{max-width:520px;margin:0 auto;padding:36px 20px 60px}.logo{font-size:28px;font-weight:900;letter-spacing:-.07em;color:#1746d1;text-decoration:none}
-h1{font-size:30px;line-height:1.25;letter-spacing:-.04em;margin:28px 0 8px}p{margin:0 0 18px;color:#3c4350}label{display:block;font-weight:700;margin-bottom:6px}
-input[type=email]{width:100%;height:50px;border:2px solid #1746d1;border-radius:10px;padding:0 16px;font:inherit}
-.box{background:#f1f3f8;border-radius:12px;padding:16px 18px;margin:18px 0;font-size:14px}.box h2{font-size:15px;margin:0 0 8px}.box p{margin:8px 0 0}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}dt{color:#5b616e}dd{margin:0}
-.ck{display:flex;gap:8px;align-items:center;font-weight:500;margin-bottom:18px}.ck input{width:20px;height:20px;accent-color:#1746d1}
-button{width:100%;min-height:50px;border:0;border-radius:10px;background:#1746d1;color:#fff;font:inherit;font-weight:700;cursor:pointer}button:hover{background:#0f36ab}button:disabled{background:#8fa5dd;cursor:default}
-:focus-visible{outline:3px solid #1746d1;outline-offset:2px}#r{margin-top:18px}#r.ok,#r.no{border-radius:10px;padding:14px 16px;color:#16181d}#r.ok{background:#e6f7f0}#r.no{background:#fff1ee}
-</style></head><body><main><a class="logo" href="${SITE}" target="_top">파마위키</a>${body}</main></body></html>`;
-}
-
 // ── 공통 ─────────────────────────────────────────────────
 function props_() { return PropertiesService.getScriptProperties(); }
 function sheet_(name) { return SpreadsheetApp.openById(props_().getProperty('SHEET')).getSheetByName(name); }
@@ -275,7 +244,7 @@ function long_(d) { const [y, m, k] = (typeof d === 'string' ? d : day_(d)).spli
 function esc_(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 function sort_(L) { const o = ['공정서', '품질·GMP', 'DI']; return L.sort((a, b) => o.indexOf(a.cat) - o.indexOf(b.cat) || b.posted.localeCompare(a.posted)); }
 function page_(n) { return SITE + '#/n/' + encodeURIComponent(n.id); }
-function link_(act, key) { const u = props_().getProperty('URL'); if (!u) throw new Error('신청 화면 주소가 아직 없습니다. 배포한 주소를 한 번 열어 주세요.'); return `${u}?a=${act}&k=${key}`; }
+function link_(act, key) { return `${SITE}mail.html?a=${act}&k=${key}`; }
 function notices_() {
   const r = UrlFetchApp.fetch(SITE + 'data/notices.json?t=' + Date.now(), { muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) throw new Error('소식 데이터를 받지 못했습니다. 응답 ' + r.getResponseCode());
