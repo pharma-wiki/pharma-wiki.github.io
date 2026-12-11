@@ -275,3 +275,19 @@ def test_english_month_names_count_as_numbers_in_the_source():
     assert "10월" in d["sum"] and d["todo"] == {"QA": "해설서를 확인합니다."}
     with pytest.raises(summarize.Invalid):
         summarize.validate(answer(sum="2026년 11월 28일 시행된 해설서입니다."), "제2026-81호 entered into force on 28 October 2026")
+
+
+def test_names_the_model_left_out_are_filled_from_the_source():
+    text = """별표 4 아이비엽30%에탄올건조엑스 정의 정량법 중 “이 약을”을 “이 약 20 정을”로 한다.
+[현행] 사향 / (麝香) / Moschus
+[개정안] 사향 / (麝香) / Moschus
+[현행] 성분 채혈 혈소판 / Platelets, Pheresis / 1. (생략)
+[개정안] 성분 채혈 혈소판-백혈구 / Platelets-Leukocytes, Pheresis / 1. (생략)
+[현행] [별표 1]Ⅰ. 통칙 / 1. (생략)
+[현행] 엔도톡신시험법 / (1) 이 약은"""
+    n = {"source": "kp_final", "items": [["", "아이비엽30%에탄올건조엑스", "정량법"], ["", "성분 채혈 혈소판", "무균시험"]], "gen": ["엔도톡신시험법 (제3법 신설)"]}
+    main.fill_names(n, text)
+    assert "source" not in n
+    assert [i[1] for i in n["items"]] == ["아이비엽30%에탄올건조엑스 정", "성분 채혈 혈소판", "사향", "성분 채혈 혈소판-백혈구"]
+    assert n["items"][1] == ["Platelets, Pheresis", "성분 채혈 혈소판", "무균시험"]
+    assert n["gen"] == ["엔도톡신시험법 (제3법 신설)", f"통칙 ({main.NAMED})"]

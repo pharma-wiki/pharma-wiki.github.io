@@ -139,6 +139,23 @@ def source_text(entry, max_chars, get=web.get):
     return "\n\n".join(parts), partial
 
 
+def named(text):
+    """개정문과 신구대비표에서 품목과 일반시험법 이름을 정해진 규칙으로 뽑는다. ([[영문, 국문]], [이름])을 돌려준다.
+
+    AI가 긴 목록을 중간에서 줄인 적이 있어, 빠진 이름을 채우는 데 쓴다.
+    """
+    items, gen = {}, {}
+    side = r"^\[(?:현행|개정안)\] "
+    for m in re.finditer(side + r"([가-힣][^/\n]{0,60}?) / (?:\([^/\n]*\) / )?([A-Z][A-Za-z][^/\n]{2,90}?)(?= / |$)", text, re.M):
+        items.setdefault(m[1].strip(), m[2].strip())
+    for m in re.finditer(r"^별표 \d+ ([^“”\n]{2,40}?)의 (?:정량법|순도시험|확인시험|성상|건조감량|회분|엑스함량)", text, re.M):
+        items.setdefault(m[1].strip(), "")
+    for m in re.finditer(side + r"(?:\[별표 \d+\]\s*)?(?:[Ⅰ-Ⅻ]\.?\s*)?([^/\n]{2,30}(?:시험법|정량법|측정법)|통칙|제제규칙|제제총칙|생약총칙)(?= / |$)", text, re.M):
+        if m[1].strip() != "일반시험법":
+            gen.setdefault(m[1].strip())
+    return [[en, ko] for ko, en in items.items()], list(gen)
+
+
 def dates(entry, text):
     """(시행일, 추정 여부, 고시일)"""
     issued = issued_date(entry["title"], entry["posted"])

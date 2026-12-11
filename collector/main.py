@@ -17,6 +17,7 @@ from collector.sources import kp, mfds_guide, mhra
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = {"kp_final": kp, "kp_notice": kp, "guide_officer": mfds_guide, "guide_public": mfds_guide, "mhra": mhra}
 KEEP = ("title", "head", "topic", "sum", "items", "gen", "chg", "todo", "eff")
+NAMED = "개정 대상, 바뀐 내용은 원문 확인"
 
 
 def load(path):
@@ -27,8 +28,32 @@ def reason(e):
     return f"{type(e).__name__}: {e}"[:200]
 
 
+def fill_names(n, text):
+    """AI가 빠뜨린 품목과 시험법 이름을 원문에서 뽑은 목록으로 채운다."""
+    find = getattr(SOURCES[n.pop("source")], "named", None)
+    if not find:
+        return
+    items, gen = find(text)
+    flat = {ai._flat(ko) for _, ko in items}
+    for en, ko in items:
+        # 이름 끝의 제형을 빠뜨린 경우(… 건조엑스 → … 건조엑스 정)는 새 줄을 만들지 않고 이름만 고친다
+        old = next((i for i in n["items"] if ai._flat(i[1]) == ai._flat(ko)), None) or next(
+            (i for i in n["items"] if ai._flat(i[1]) not in flat and ai._flat(ko).startswith(ai._flat(i[1]))), None)
+        if old:
+            old[0], old[1] = old[0] or en, ko
+        else:
+            n["items"].append([en, ko, NAMED])
+    n["gen"] += [f"{g} ({NAMED})" for g in gen if not any(ai._flat(x).startswith(ai._flat(g)) for x in n["gen"])]
+
+
 def build(entry, now, cfg, api, old=None):
     """공지 하나를 notices.json 형식으로 만든다. (공지, 처리 상태, 첨부 오류)를 돌려준다."""
+    n, state, error, text = _build(entry, now, cfg, api, old)
+    fill_names(n, text)
+    return n, state, error
+
+
+def _build(entry, now, cfg, api, old):
     try:
         (text, partial), error = SOURCES[entry["source"]].source_text(entry, cfg["source_max_chars"]), None
     except Exception as e:
@@ -40,7 +65,7 @@ def build(entry, now, cfg, api, old=None):
         "id": entry["id"], "cat": entry["cat"], "ph": entry["ph"], "kind": entry["kind"], "title": entry["title"], "short": entry["short"],
         "posted": entry["posted"], "eff": eff, "est": est, "url": entry["url"],
         "head": None, "topic": None, "sum": None, "items": [], "gen": [], "chg": [], "todo": {},
-        "src": "auto", "collected": now, "hash": entry["hash"],
+        "src": "auto", "source": entry["source"], "collected": now, "hash": entry["hash"],
     }
     if old and old.get("hash") == entry["hash"] and old.get("sum"):
         # 같은 원문을 다시 요약하는 동안에는 이전 요약을 보여 준다
@@ -50,22 +75,22 @@ def build(entry, now, cfg, api, old=None):
     if partial:
         n["partial"] = True
     if error or api["error"] or api["left"] <= 0:
-        return n, "pending", error
+        return n, "pending", error, text
     api["left"] -= 1
     try:
         s = ai.summarize(entry, text, cfg, known_dates=(eff, issued), down=api["down"])
     except ai.Unavailable as e:
         api.update(error=str(e), temporary=e.temporary)
-        return n, "pending", None
+        return n, "pending", None, text
     except ai.Invalid as e:
         print(f"::warning::{entry['id']} 요약 검증 실패: {e}")
-        return n, "failed", None
+        return n, "failed", None, text
     n.update({k: s[k] for k in KEEP if k != "eff"})
     if not re.search("[가-힣]", n["short"]):
         n["short"] = s["title"]  # 해외 글은 목록에서도 한국어 제목으로 보인다
     if not eff and entry["cat"] == "공정서" and entry["kind"] != "행정예고":
         n["eff"] = s["eff"]
-    return n, "done", None
+    return n, "done", None, text
 
 
 def run(data=ROOT / "data", cfg=None):
