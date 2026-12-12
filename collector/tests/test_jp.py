@@ -1,3 +1,4 @@
+import json
 import pytest
 
 from collector.sources import jp
@@ -79,3 +80,70 @@ def test_jp_fetch_builds_one_entry_per_pdf(monkeypatch):
 def test_jp_month_without_new_rows_makes_nothing(monkeypatch):
     get = fake_pdfs(monkeypatch, {"000283747.pdf": OLD, "000283748.pdf": OLD})
     assert jp.fetch("jp_draft", get=get) == (2, [])
+
+
+def test_jp_finish_uses_dictionary_then_marked_ai_names(monkeypatch):
+    monkeypatch.setattr(jp, "NAMES", {jp.key("アモキシシリンカプセル"): "Amoxicillin Capsules"})
+    _, rows = jp.parse(HEAD, RAW)
+    entry = {"rows": jp.pick("2026-12", rows)}
+    asked = []
+
+    def tr(terms):
+        asked.append(sorted(terms))
+        return {"確認試験、純度試験、定量法": {"en": None, "ko": "확인시험, 순도시험, 정량법"},
+                "ニフェジピン徐放カプセル": {"en": "Nifedipine Extended-release Capsules", "ko": None},
+                "6.09 崩壊試験法": {"en": None, "ko": "6.09 붕해시험법"}, "全般": {"en": None, "ko": "전반"}}
+    n = {"items": [["x", "", ""]], "gen": []}
+    jp.finish(n, entry, tr)
+    assert n["items"] == [["Amoxicillin Capsules", "", "확인시험, 순도시험, 정량법"],
+                          ["Nifedipine Extended-release Capsules (AI 번역)", "", "삭제"]]
+    assert n["gen"] == ["9.01 標準品 (세부 내용은 원문 확인)", "6.09 붕해시험법 (전반)"]
+    assert len(asked) == 1 and "アモキシシリンカプセル" not in asked[0] and "ニフェジピン徐放カプセル" in asked[0]
+
+
+def test_jp_finish_groups_rows_and_labels_categories():
+    rows = [{"no": "9", "cat": "一般試験法", "new": False, "name": "9.41 試薬・試液", "months": ["2026-12"], "month_text": "2026年12月", "change": "前文", "note": "", "deleted": False},
+            {"no": "9", "cat": "一般試験法", "new": False, "name": "9.41 試薬・試液", "months": ["2026-12"], "month_text": "2026年12月", "change": "（改正）安息香酸", "note": "", "deleted": False},
+            {"no": "1", "cat": "生薬総則", "new": False, "name": "生薬総則", "months": ["2026-12"], "month_text": "2026年12月", "change": "", "note": "", "deleted": False},
+            {"no": "25", "cat": "参考情報", "new": True, "name": "はかりについて", "months": ["2026-12"], "month_text": "2026年12月", "change": "", "note": "", "deleted": False}]
+    n = {"items": [], "gen": []}
+    jp.finish(n, {"rows": rows}, lambda terms: {"はかりについて": {"en": None, "ko": "저울에 대하여"}})
+    assert n["gen"] == ["9.41 試薬・試液 (여러 항목, 원문 확인)", "생약총칙", "참고정보 저울에 대하여 (신규)"]
+    assert n["items"] == []
+
+
+def test_jp_finish_without_translation_keeps_japanese(monkeypatch):
+    monkeypatch.setattr(jp, "NAMES", {})
+    _, rows = jp.parse(HEAD, RAW)
+    n = {"items": [], "gen": []}
+    jp.finish(n, {"rows": jp.pick("2026-12", rows)}, lambda terms: {})
+    assert n["items"] == [["アモキシシリンカプセル", "", "세부 내용은 원문 확인"], ["ニフェジピン徐放カプセル", "", "삭제"]]
+
+
+def test_jp_source_text_lists_rows_with_english_names(monkeypatch):
+    monkeypatch.setattr(jp, "NAMES", {jp.key("アモキシシリンカプセル"): "Amoxicillin Capsules"})
+    _, rows = jp.parse(HEAD, RAW)
+    entry = {"label": "日本薬局方原案意見募集状況（日局19-2以降における改正候補）", "as_of": "2026-12", "rows": jp.pick("2026-12", rows)}
+    text, partial = jp.source_text(entry, 10_000)
+    lines = text.splitlines()
+    assert lines[0].endswith("2026年12月現在") and not partial
+    assert "アモキシシリンカプセル (Amoxicillin Capsules)" in lines[2] and "確認試験、純度試験、定量法" in lines[2]
+    assert jp.source_text(entry, 50)[1] is True
+    assert jp.dates({"posted": "2026-12-01"}, text) == (None, False, "2026-12-01")
+
+
+def test_translate_drops_bad_values(monkeypatch):
+    from collector import summarize
+    from collector.tests.test_collector import CFG, fake_api
+    reply = {"terms": [{"ja": "ニフェジピン徐放カプセル", "en": "Nifedipine Extended-release Capsules", "ko": "니페디핀서방캡슐"},
+                       {"ja": "全般", "en": "全般", "ko": "전반"},
+                       {"ja": "前文", "en": None, "ko": "前文 부분"},
+                       {"ja": "頼んでいない", "en": "Extra", "ko": "추가"}]}
+    calls = fake_api(monkeypatch, [json.dumps(reply, ensure_ascii=False)])
+    got = summarize.translate(["ニフェジピン徐放カプセル", "全般", "前文"], CFG)
+    assert got == {"ニフェジピン徐放カプセル": {"en": "Nifedipine Extended-release Capsules", "ko": "니페디핀서방캡슐"},
+                   "全般": {"en": None, "ko": "전반"}, "前文": {"en": None, "ko": None}}
+    assert len(calls) == 1 and "ニフェジピン徐放カプセル" in calls[0]["input"]
+    fake_api(monkeypatch, ["{망가진"] * 2)
+    with pytest.raises(summarize.Invalid):
+        summarize.translate(["全般"], CFG)

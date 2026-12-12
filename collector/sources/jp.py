@@ -95,3 +95,73 @@ def fetch(source_id, get=web.get):
             "hash": hashlib.sha256(json.dumps(new, ensure_ascii=False, sort_keys=True).encode()).hexdigest(),
         })
     return total, found
+
+
+def source_text(entry, max_chars, get=None):
+    """요약 재료: 고른 행을 표 모양 글자로. 사전에 영문명이 있으면 괄호로 붙인다."""
+    y, mo = entry["as_of"].split("-")
+    lines = [f"{entry['label']} {y}年{int(mo)}月現在", "分類 | 新/既 | 項目名 | 意見募集 | 変更項目 | 備考"]
+    for r in entry["rows"]:
+        en = NAMES.get(key(r["name"]))
+        lines.append(" | ".join([r["cat"], "新" if r["new"] else "既", r["name"] + (f" ({en})" if en else ""), r["month_text"], r["change"], r["note"]]))
+    text = "\n".join(lines)
+    return text[:max_chars], len(text) > max_chars
+
+
+def dates(entry, text):
+    """의견모집에는 시행일이 없다. (시행일, 추정 여부, 기준일)"""
+    return None, False, entry["posted"]
+
+
+ITEM = {"医薬品各条", "(生薬等)", "生薬等"}
+CAT_KO = {"生薬総則": "생약총칙", "製剤総則": "제제총칙", "通則": "통칙", "参考情報": "참고정보",
+          "IRスペクトル": "적외 참조 스펙트럼", "UVスペクトル": "자외가시 참조 스펙트럼", "一般試験法": ""}
+LONG = 80  # 이보다 긴 변경항목(시약 목록 등)은 옮기지 않고 원문 확인으로 둔다
+MANY = "여러 항목, 원문 확인"
+
+
+def _groups(rows):
+    out = {}
+    for r in rows:
+        out.setdefault((key(r["cat"]) in ITEM, r["name"]), []).append(r)
+    return out.items()
+
+
+def _terms(rows):
+    terms = set()
+    for (item, name), rs in _groups(rows):
+        if not (item and key(name) in NAMES) and key(name) != key(rs[0]["cat"]):
+            terms.add(name)
+        terms.update(r["change"] for r in rs if r["change"] and len(r["change"]) <= LONG)
+    return sorted(terms)
+
+
+def finish(n, entry, translate):
+    """품목과 일반시험법 목록을 PDF 표에서 바로 만든다. AI 요약의 items는 일본어 이름을 검증할 수 없어 쓰지 않는다.
+
+    translate(용어 목록) -> {일본어: {"en", "ko"}}. 옮기지 못한 말은 일본어 그대로 둔다.
+    """
+    terms = _terms(entry["rows"])
+    t = translate(terms) if terms else {}
+    ko = lambda s: (t.get(s) or {}).get("ko")
+
+    def change(rs, new, gone):
+        if len(rs) > 1:
+            return MANY
+        c = rs[0]["change"]
+        said = (ko(c) if len(c) <= LONG else None) or "세부 내용은 원문 확인" if c else ""
+        return ", ".join(x for x in (new, gone, said) if x)
+
+    n["items"], n["gen"] = [], []
+    for (item, name), rs in _groups(entry["rows"]):
+        r = rs[0]
+        if item:
+            ai_en = (t.get(name) or {}).get("en")
+            en = NAMES.get(key(name)) or (f"{ai_en} (AI 번역)" if ai_en else name)
+            n["items"].append([en, "", change(rs, "신규 수재" if r["new"] else "", "삭제" if r["deleted"] else "")])
+        else:
+            label = CAT_KO.get(key(r["cat"]), r["cat"])
+            shown = label if key(name) == key(r["cat"]) else f"{label} {ko(name) or name}".strip()
+            gone = r["no"].startswith("削") or "削除" in r["month_text"]
+            c = change(rs, "신규" if r["new"] else "", "삭제" if gone else "")
+            n["gen"].append(f"{shown} ({c})" if c else shown)

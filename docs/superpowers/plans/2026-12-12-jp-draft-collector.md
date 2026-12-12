@@ -60,7 +60,7 @@ def test_jp_name_pairs_from_monograph_text():
 
 **Files:**
 - Create: `collector/sources/jp.py`
-- Modify: `collector/requirements.txt` (`pdfplumber==0.11.11` 추가)
+- Modify: `collector/requirements.txt` (`pdfplumber==0.11.10` 추가)
 - Test: `collector/tests/test_jp.py`
 
 **Interfaces:**
@@ -101,7 +101,7 @@ def test_jp_month_without_new_rows_makes_nothing(monkeypatch): ...  # 두 PDF �
 ```
 
 - [ ] **Step 2:** `py -m pytest collector/tests/test_jp.py -q` → 새 시험 FAIL
-- [ ] **Step 3:** 위 인터페이스대로 구현. 달은 `(\d{4})年(\d{1,2})月`로 읽어 `YYYY-MM`. `pip install pdfplumber==0.11.11`, requirements에 추가.
+- [ ] **Step 3:** 위 인터페이스대로 구현. 달은 `(\d{4})年(\d{1,2})月`로 읽어 `YYYY-MM`. `pip install pdfplumber==0.11.10`, requirements에 추가.
 - [ ] **Step 4:** 시험 통과. 실제 PDF로 확인: `PYTHONIOENCODING=utf-8 py -c "from collector.sources import jp; t,e=jp.fetch('jp_draft'); print(t,[(x['id'],len(x['rows'])) for x in e])"` → `jp_19-1_2026-12`과 `jp_19-2_2026-12`가 나오고, 19-2의 행에 アモキシシリンカプセル, ニフェジピン徐放カプセル, 参考情報 3줄이 있다.
 - [ ] **Step 5:** 커밋 `JP 의견모집 PDF 표 읽기`
 
