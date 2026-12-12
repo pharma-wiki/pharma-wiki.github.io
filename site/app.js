@@ -16,11 +16,11 @@ const LIB=[
   ['WHO','TRS 1033 Annex 4 데이터 완전성 가이드라인','2021','데이터 거버넌스와 전산시스템, 검토와 승인까지 다루는 기준','https://www.who.int/publications/m/item/annex-4-trs-1033'],
   ['FDA','데이터 완전성과 의약품 CGMP 준수 질의응답','2018-12','18개 질의응답으로 정리한 FDA의 해석','https://www.fda.gov/regulatory-information/search-fda-guidance-documents/data-integrity-and-compliance-drug-cgmp-questions-and-answers'],
   ['MHRA','GxP 데이터 완전성 지침과 정의','2018-03','GxP 전 분야에 적용하는 용어와 기대 수준','https://www.gov.uk/government/publications/guidance-on-gxp-data-integrity']];
-const TPL='href="template.xlsx" download="공정서_품목_템플릿.xlsx"';
+const TPL='href="/template.xlsx" download="공정서_품목_템플릿.xlsx"';
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safe=u=>/^https:\/\//.test(u||'')?esc(u):'#/';
+const safe=u=>/^https:\/\//.test(u||'')?esc(u):'/';
 const view=$('#view'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const day=s=>{if(!s)return null;const [y,m=1,d=1]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -39,9 +39,9 @@ const when=n=>n.eff?`<span class="when ${ahead(n)?'hot':''}"><time>${fmt(n.eff)}
 const fresh=n=>!n.postedNote&&left(n.posted)>=-7&&left(n.posted)<=0?'<i class="new">새 글</i>':'';
 const mineTag=n=>file&&hits.some(h=>h.n===n&&h.t!=='all')?'<i class="my">내 품목</i>':'';
 const cat=c=>N.filter(n=>n.cat===c);
-const link=n=>`#/n/${encodeURIComponent(n.id)}`;
+const link=n=>`/n/${encodeURIComponent(n.id)}`;
 const pic=n=>TINT[n.topic]?n.topic:n.cat==='공정서'?'books':n.cat==='DI'?'chroma':'compare';
-const img=(name,lazy=true)=>`<img src="img/${name}.webp" alt="" width="1440" height="1080"${lazy?' loading="lazy"':''}>`;
+const img=(name,lazy=true)=>`<img src="/img/${name}.webp" alt="" width="1440" height="1080"${lazy?' loading="lazy"':''}>`;
 const art=n=>`<span class="art" style="--b:${TINT[pic(n)]}">${img(pic(n))}</span>`;
 const soon=()=>N.filter(ahead).sort((a,b)=>a.eff.localeCompare(b.eff)||!!a.est-!!b.est);
 const empty=t=>`<p class="empty">${esc(t)}</p>`;
@@ -97,7 +97,7 @@ function compare(root){
     const n=L[a],C=n.chg.slice(0,6),c=C[b];
     root.innerHTML=`<div class="pick" role="tablist" aria-label="소식 고르기">${L.map((x,i)=>`<button type="button" role="tab" data-a="${i}" aria-selected="${i===a}">${spine(x.ph)}<span>${esc(x.short||x.title)}</span></button>`).join('')}</div>
       <div class="cmp">${about(n)}<nav role="tablist" aria-label="바뀐 항목">${C.map((x,i)=>`<button type="button" role="tab" data-b="${i}" aria-selected="${i===b}">${esc(x.k)}</button>`).join('')}</nav>
-      <div class="body">${pair(c,n)}${todo(Object.keys(c.todo||{}).length?c.todo:n.todo)}<p class="ai">AI 요약이며 판단은 원문 기준입니다. <a href="#/changes/${encodeURIComponent(n.id)}">변경대비표 전체 ${n.chg.length}줄 보기</a></p></div></div>`;
+      <div class="body">${pair(c,n)}${todo(Object.keys(c.todo||{}).length?c.todo:n.todo)}<p class="ai">AI 요약이며 판단은 원문 기준입니다. <a href="/changes/${encodeURIComponent(n.id)}">변경대비표 전체 ${n.chg.length}줄 보기</a></p></div></div>`;
   };
   draw();
   root.onclick=e=>{
@@ -129,16 +129,16 @@ const pages={
     const s=soon();
     view.innerHTML=`<section class="stage"><div class="w hero"><div class="say"></div><div class="pic"></div><div class="shelf" role="tablist" aria-label="공정서 고르기"></div><button type="button" class="play"></button></div></section>
     <section class="w top">
-      <div class="side"><a class="brief" href="#/pharm">${img('blister')}<span><b>시행을 앞둔 개정 ${s.length}건</b>${s[0]?`가장 가까운 시행일 ${fmt(s[0].eff)}`:'시행일이 정해지면 알려 드립니다'}</span></a>
-      <a class="mini" href="#/changes">변경대비표 모아보기${img('compare')}</a>
+      <div class="side"><a class="brief" href="/pharm">${img('blister')}<span><b>시행을 앞둔 개정 ${s.length}건</b>${s[0]?`가장 가까운 시행일 ${fmt(s[0].eff)}`:'시행일이 정해지면 알려 드립니다'}</span></a>
+      <a class="mini" href="/changes">변경대비표 모아보기${img('compare')}</a>
       <a class="lnk" ${TPL}><span class="spine" style="--c:#0b8462;--t:#fff">XLSX</span>품목 양식 내려받기</a>
-      <a class="lnk" href="#/mail"><span class="spine" style="--c:#1746d1;--t:#fff">MAIL</span>월요일마다 메일로 받기</a></div>
+      <a class="lnk" href="/mail"><span class="spine" style="--c:#1746d1;--t:#fff">MAIL</span>월요일마다 메일로 받기</a></div>
       <div class="mid"><div class="tabs" role="tablist" aria-label="소식 종류"></div><div class="rail"></div><button type="button" class="nx" aria-label="다음 소식 보기">›</button></div>
     </section>
-    <section class="w sec"><div class="sh"><h2>시행일이 정해진 개정</h2><a href="#/pharm">시행 달력 보기</a></div>${s.length?`<div class="cards">${s.slice(0,4).map(n=>`<a class="tile" href="${link(n)}" style="--c:${org(n.ph).c}"><span class="in">${spine(n.ph)}<b>${esc(n.title)}</b></span>${art(n)}<span class="ft">${when(n)}</span></a>`).join('')}</div>`:empty('시행 예정인 개정이 없습니다.')}</section>
-    <section class="w sec"><div class="sh"><h2>무엇이 어떻게 바뀌었나</h2><a href="#/changes">변경대비표 전체 보기</a></div><div id="cmp"></div></section>
-    <section class="w sec"><div class="sh"><h2>분야별 새 소식</h2></div><div class="lists">${Object.entries(CATS).map(([k,[c]])=>`<div><h3><a href="#/${k}">${c}<span>더보기</span></a></h3><ul>${cat(c).slice(0,6).map(n=>`<li><a href="${link(n)}" title="${esc(n.title)}">${spine(n.ph)}<b>${esc(n.title)}</b><time>${fmt(n.posted)}</time></a></li>`).join('')||`<li>${empty('아직 소식이 없습니다.')}</li>`}</ul></div>`).join('')}</div></section>
-    <section class="w sec"><div class="mineb"><div><h2>품목 엑셀을 올리면<br>걸리는 개정만 골라 드립니다</h2><p>파일은 이 브라우저 안에서만 읽고 어떤 서버로도 보내지 않습니다.</p><a class="btn white" href="#/mine">엑셀 올리기</a><a class="btn ghost" ${TPL}>양식 받기</a></div>${img('vials')}</div></section>`;
+    <section class="w sec"><div class="sh"><h2>시행일이 정해진 개정</h2><a href="/pharm">시행 달력 보기</a></div>${s.length?`<div class="cards">${s.slice(0,4).map(n=>`<a class="tile" href="${link(n)}" style="--c:${org(n.ph).c}"><span class="in">${spine(n.ph)}<b>${esc(n.title)}</b></span>${art(n)}<span class="ft">${when(n)}</span></a>`).join('')}</div>`:empty('시행 예정인 개정이 없습니다.')}</section>
+    <section class="w sec"><div class="sh"><h2>무엇이 어떻게 바뀌었나</h2><a href="/changes">변경대비표 전체 보기</a></div><div id="cmp"></div></section>
+    <section class="w sec"><div class="sh"><h2>분야별 새 소식</h2></div><div class="lists">${Object.entries(CATS).map(([k,[c]])=>`<div><h3><a href="/${k}">${c}<span>더보기</span></a></h3><ul>${cat(c).slice(0,6).map(n=>`<li><a href="${link(n)}" title="${esc(n.title)}">${spine(n.ph)}<b>${esc(n.title)}</b><time>${fmt(n.posted)}</time></a></li>`).join('')||`<li>${empty('아직 소식이 없습니다.')}</li>`}</ul></div>`).join('')}</div></section>
+    <section class="w sec"><div class="mineb"><div><h2>품목 엑셀을 올리면<br>걸리는 개정만 골라 드립니다</h2><p>파일은 이 브라우저 안에서만 읽고 어떤 서버로도 보내지 않습니다.</p><a class="btn white" href="/mine">엑셀 올리기</a><a class="btn ghost" ${TPL}>양식 받기</a></div>${img('vials')}</div></section>`;
     hero($('.stage'));compare($('#cmp'));
     const T={'곧 시행':s,'최신 개정':cat('공정서'),'품질·GMP':cat('품질·GMP'),'DI':cat('DI')},tabs=$('.tabs'),rail=$('.rail');
     tabs.innerHTML=Object.keys(T).map(k=>`<button type="button" role="tab">${k}</button>`).join('');
@@ -155,7 +155,7 @@ const pages={
     if(!orgs.includes(f))f='';
     view.innerHTML=`<div class="w page"><header class="ph"><h1>${h}</h1><p>${d}</p></header>
       ${key==='pharm'?'<section id="cal" aria-label="시행 달력"></section>':''}
-      <nav class="chips" aria-label="출처 고르기"><a href="#/${key}"${f?'':' aria-current="true"'}>전체 ${all.length}</a>${orgs.map(p=>`<a href="#/${key}/${encodeURIComponent(p)}"${f===p?' aria-current="true"':''}>${spine(p)} ${org(p).n} ${all.filter(n=>n.ph===p).length}</a>`).join('')}</nav>
+      <nav class="chips" aria-label="출처 고르기"><a href="/${key}"${f?'':' aria-current="true"'}>전체 ${all.length}</a>${orgs.map(p=>`<a href="/${key}/${encodeURIComponent(p)}"${f===p?' aria-current="true"':''}>${spine(p)} ${org(p).n} ${all.filter(n=>n.ph===p).length}</a>`).join('')}</nav>
       <ul class="rows">${all.filter(n=>!f||n.ph===f).map(row).join('')||`<li>${empty('아직 소식이 없습니다.')}</li>`}</ul>
       ${key==='di'?`<section class="sec"><div class="sh"><h2>늘 찾아보는 기본 지침</h2></div><div class="lib">${LIB.map(([p,t,y,s,u])=>`<a href="${u}" target="_blank" rel="noopener">${spine(p)}<b>${t}</b><span>${s}</span><time>${fmt(y)} 발행</time></a>`).join('')}</div></section>`:''}</div>`;
     if(key==='pharm')calendar($('#cal'));
@@ -165,7 +165,7 @@ const pages={
     const L=N.filter(n=>n.chg.length||n.items.length||n.gen.length),n=L.find(x=>x.id===id)||L.find(x=>x.chg.some(c=>c.a))||L[0];
     if(!n){view.innerHTML=`<div class="w page"><h1>변경대비표</h1>${empty('아직 정리된 변경대비표가 없습니다.')}</div>`;return '변경대비표'}
     view.innerHTML=`<div class="w page"><header class="ph"><h1>변경대비표</h1><p>소식을 고르면 무엇이 어떻게 바뀌는지, 어느 부서가 무엇을 확인해야 하는지 볼 수 있습니다.</p></header>
-      <div class="split"><nav class="idx" aria-label="소식 고르기">${L.map(x=>`<a href="#/changes/${encodeURIComponent(x.id)}"${x===n?' aria-current="true"':''}>${spine(x.ph)}<span><b>${esc(x.short||x.title)}</b><time>${x.eff?`${fmt(x.eff)} 시행`:posted(x)}</time></span></a>`).join('')}</nav>
+      <div class="split"><nav class="idx" aria-label="소식 고르기">${L.map(x=>`<a href="/changes/${encodeURIComponent(x.id)}"${x===n?' aria-current="true"':''}>${spine(x.ph)}<span><b>${esc(x.short||x.title)}</b><time>${x.eff?`${fmt(x.eff)} 시행`:posted(x)}</time></span></a>`).join('')}</nav>
       <article class="doc">${about(n,'h2')}${changeTable(n)}${todo(n.todo,'이 소식 전체에서 부서별로 확인할 일')}
       ${n.gen.length?`<h3>일반시험법과 총칙</h3>${bullets(n.gen)}`:''}${n.items.length?`<h3>바뀌는 품목 ${n.items.length}개</h3>${itemTable(n)}`:''}${ai}
       <p class="acts">${source(n)}<a class="btn line" href="${link(n)}">소식 자세히 보기</a></p></article></div></div>`;
@@ -174,13 +174,13 @@ const pages={
   notice(id){
     const n=N.find(x=>x.id===id);if(!n)return pages.lost();
     const [key,[name]]=Object.entries(CATS).find(([,v])=>v[0]===n.cat)||['',['홈']],mine=file?hits.filter(h=>h.n===n):[];
-    view.innerHTML=`<div class="w page"><a class="back" href="#/${key}">‹ ${name}</a>
+    view.innerHTML=`<div class="w page"><a class="back" href="/${key}">‹ ${name}</a>
       <header class="cover" style="--b:${TINT[pic(n)]}"><div><span class="rt">${spine(n.ph)}<span class="kind">${esc(n.kind)}</span>${fresh(n)}${mineTag(n)}</span><h1>${esc(n.title)}</h1></div>${img(pic(n),false)}</header>
       <div class="split r"><article class="doc"><p class="sum">${esc(n.sum||WAIT)}</p>${n.partial?'<p class="ai">원문 분량이 많아 일부는 요약에 넣지 못했습니다.</p>':''}
       ${n.chg.length?`<h2>무엇이 바뀌나</h2>${changeTable(n)}`:''}${todo(n.todo)}
       ${n.gen.length?`<h2>일반시험법과 총칙 변경</h2>${bullets(n.gen)}`:''}
       ${n.items.length?`<h2>바뀌는 품목 ${n.items.length}개</h2>${itemTable(n)}`:''}${n.sum?ai:''}</article>
-      <aside class="fact"><dl><dt>기관</dt><dd>${esc(org(n.ph).n)}</dd><dt>게시일</dt><dd>${esc(n.postedNote||fmt(n.posted))}</dd>${n.cat==='공정서'?`<dt>시행일</dt><dd>${n.eff?`${fmt(n.eff)}${n.est?' (추정)':''} <b>${dd(n)}</b>`:open(n)?'정해지지 않음':'원문 확인'}</dd>`:''}</dl>${mine.length?`<p class="hitn"><b>내 품목 ${new Set(mine.map(h=>h.it)).size}개</b>가 걸립니다. <a href="#/mine">확인하기</a></p>`:''}${source(n)}</aside></div></div>`;
+      <aside class="fact"><dl><dt>기관</dt><dd>${esc(org(n.ph).n)}</dd><dt>게시일</dt><dd>${esc(n.postedNote||fmt(n.posted))}</dd>${n.cat==='공정서'?`<dt>시행일</dt><dd>${n.eff?`${fmt(n.eff)}${n.est?' (추정)':''} <b>${dd(n)}</b>`:open(n)?'정해지지 않음':'원문 확인'}</dd>`:''}</dl>${mine.length?`<p class="hitn"><b>내 품목 ${new Set(mine.map(h=>h.it)).size}개</b>가 걸립니다. <a href="/mine">확인하기</a></p>`:''}${source(n)}</aside></div></div>`;
     return n.title;
   },
   mine(){
@@ -218,7 +218,7 @@ const pages={
     const week=N.filter(n=>!n.postedNote&&left(n.posted)>=-7&&left(n.posted)<=0),L=(week.length?week:N).slice(0,3);
     view.innerHTML=`<div class="w page"><div class="join"><div><h1>새 소식을<br>월요일 아침에 보내 드립니다</h1>
       <p class="sum">공정서 개정과 국내외 품질 소식을 짧게 요약해 보냅니다. 새 소식이 없는 주에는 보내지 않고, 메일 아래쪽에서 언제든 수신을 거부할 수 있습니다.</p>
-      <a class="btn" href="mail.html">메일 주소 등록하기</a>
+      <a class="btn" href="/mail.html">메일 주소 등록하기</a>
       <p class="ai">신청한 뒤 받은 확인 메일의 단추를 눌러야 구독이 시작됩니다. 회사 네트워크에서 신청이 안 되면 휴대폰으로 해 주세요.</p></div>
       <div class="letter" aria-label="메일 예시"><p><b>파마위키</b><span>메일은 이렇게 갑니다</span></p>${L.map(n=>`<a href="${link(n)}">${spine(n.ph)}<b>${esc(n.title)}</b><span class="rs">${esc(n.sum||WAIT)}</span>${when(n)}</a>`).join('')}</div></div>
       <section class="sec doc" id="privacy"><h2>개인정보 안내</h2><div class="scroll"><table><tbody>
@@ -239,7 +239,7 @@ const pages={
     return '수집 현황';
   },
   lost(){
-    view.innerHTML='<div class="w page"><h1>찾는 화면이 없습니다</h1><p>주소가 바뀌었거나 지워진 소식입니다.</p><p><a class="btn" href="#/">홈으로 가기</a></p></div>';
+    view.innerHTML='<div class="w page"><h1>찾는 화면이 없습니다</h1><p>주소가 바뀌었거나 지워진 소식입니다.</p><p><a class="btn" href="/">홈으로 가기</a></p></div>';
     return '찾는 화면이 없습니다';
   }
 };
@@ -257,7 +257,7 @@ function warnings(){
 }
 function strip(){
   const w=warnings(),s=soon()[0],a=$('#stripLink'),t=$('#stripText');
-  if(w.length){t.textContent=w.length>1?`${w[0]} 외 ${w.length-1}건`:w[0];a.textContent='수집 현황 보기';a.href='#/status';$('#strip').classList.add('bad')}
+  if(w.length){t.textContent=w.length>1?`${w[0]} 외 ${w.length-1}건`:w[0];a.textContent='수집 현황 보기';a.href='/status';$('#strip').classList.add('bad')}
   else if(s&&left(s.eff)<=60){t.textContent=`${fmt(s.eff)} 시행, ${s.short||s.title} (D-${left(s.eff)})`;a.textContent='확인하기';a.href=link(s)}
   else return;
   $('#strip').hidden=false;
@@ -266,31 +266,50 @@ function strip(){
 // ── 화면 이동 ─────────────────────────────────────────
 const pos=new Map();
 let last=null,viaLink=false;
-const parts=()=>location.hash.replace(/^#\/?/,'').split('/').map(x=>{try{return decodeURIComponent(x)}catch{return x}});
+// 주소는 /pharm, /n/<id> 같은 진짜 경로다. 배포할 때 주소마다 같은 화면을 만들어 둔다(tools/pages.py)
+const here=()=>location.pathname.replace(/\/+$/,'')||'/';
+const parts=()=>here().slice(1).split('/').map(x=>{try{return decodeURIComponent(x)}catch{return x}});
 function render(){
   clearInterval(timer);
   const [p='',a='']=parts();
   const t=!p?pages.home():CATS[p]?pages.list(p,a):p==='changes'?pages.changes(a):p==='n'?pages.notice(a):p==='mine'?pages.mine():p==='mail'?pages.mail(a):p==='status'?pages.status():pages.lost();
   document.title=t?`${t} | 파마위키`:'파마위키 | 공정서와 제약 품질 소식';
   const c=N.find(n=>n.id===a)?.cat,on=p==='n'?Object.keys(CATS).find(k=>CATS[k][0]===c)||'n':p;
-  $$('#gnb a').forEach(x=>x.hash==='#/'+on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+  $$('#gnb a').forEach(x=>x.getAttribute('href')==='/'+on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   const m=$('#gnb [aria-current]');if(m)$('#gnb').scrollLeft=m.offsetLeft-80; // 좁은 화면에서 지금 메뉴가 가려지지 않게
 }
 function go(){
   // 링크로 왔으면 맨 위, 뒤로 가기로 왔으면 보던 자리. 같은 메뉴 안에서 거르기만 바꾸면 그대로 둔다
-  const [p]=parts(),same=p===last&&(p==='changes'||!!CATS[p]),y=viaLink?(same?scrollY:0):pos.get(location.hash)||0;
+  const [p]=parts(),same=p===last&&(p==='changes'||!!CATS[p]),y=viaLink?(same?scrollY:0):pos.get(here())||0;
   viaLink=false;last=p;
   const work=()=>{render();scrollTo({top:y,behavior:'instant'})};
-  if(document.startViewTransition&&!still&&!same)document.startViewTransition(work);else work();
+  // 빠르게 연달아 넘기면 앞의 전환 효과가 취소되는데, 그건 오류가 아니다
+  if(document.startViewTransition&&!still&&!same)document.startViewTransition(work).ready.catch(()=>{});else work();
+}
+function nav(u){
+  const to=u.replace(/\/+$/,'')||'/';
+  if(to===here()){scrollTo({top:0,behavior:still?'auto':'smooth'});return}
+  pos.set(here(),scrollY);viaLink=true;history.pushState(null,'',to);go();
 }
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href^="#/"]');
-  if(a){pos.set(location.hash,scrollY);viaLink=a.hash!==location.hash;$('#drop').hidden=true;if(!viaLink)scrollTo({top:0,behavior:still?'auto':'smooth'})}
+  // 사이트 안 화면 이동만 가로챈다. 파일(양식, mail.html), 새 창, Ctrl 클릭은 브라우저에 맡긴다
+  const a=e.target.closest('a[href^="/"]');
+  if(a&&!a.target&&!a.hasAttribute('download')&&!/\.\w+$/.test(a.pathname)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&!e.button){e.preventDefault();$('#drop').hidden=true;nav(a.pathname)}
   const o=e.target.closest('[data-open]');if(o)$('#'+o.dataset.open).showModal();
   if(e.target.matches('dialog')||e.target.closest('[data-close]'))e.target.closest('dialog').close();
   if(!e.target.closest('.search'))$('#drop').hidden=true;
 });
-addEventListener('hashchange',go);
+addEventListener('popstate',go);
+history.scrollRestoration='manual'; // 보던 자리는 go()가 되돌린다
+// 예전 주소(/#/n/...)로 들어오면 새 주소로 바꾼다. 메일과 공유된 링크에 남아 있다.
+// GitHub Pages가 /mail을 /mail/로 바꿔 여는 것도 여기서 정리한다
+function tidy(){
+  const old=/^#\//.test(location.hash),p=old?location.hash.slice(1):location.pathname;
+  const to=(p.replace(/\/+$/,'')||'/')+(old?'':location.hash);
+  if(to!==location.pathname+location.hash)history.replaceState(null,'',to);
+}
+tidy();
+addEventListener('hashchange',()=>{if(/^#\//.test(location.hash)){tidy();go()}});
 $('.skip').onclick=e=>{e.preventDefault();view.focus()};
 $('#stripClose').onclick=()=>$('#strip').hidden=true;
 
@@ -316,7 +335,7 @@ drop.onkeydown=e=>{
   if(e.key==='ArrowUp'){e.preventDefault();(a.previousElementSibling||q).focus()}
   if(e.key==='Escape'){q.focus();drop.hidden=true}
 };
-$('#searchForm').onsubmit=e=>{e.preventDefault();const r=find();if(r[0]){pos.set(location.hash,scrollY);viaLink=true;drop.hidden=true;q.blur();location.hash=link(r[0].n)}};
+$('#searchForm').onsubmit=e=>{e.preventDefault();const r=find();if(r[0]){drop.hidden=true;q.blur();nav(link(r[0].n))}};
 
 // 메일 주소는 긁어 가는 프로그램을 피하려고 화면에서 조립한다
 const mail=['didandcl','naver.com'].join('@');
@@ -326,7 +345,7 @@ $('#mkCopy').onclick=async e=>{try{await navigator.clipboard.writeText(mail);e.t
 
 const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error(`${f} ${r.status}`);return r.json()};
 (async()=>{
-  const [n,s]=await Promise.allSettled([get('data/notices.json'),get('data/status.json')]);
+  const [n,s]=await Promise.allSettled([get('/data/notices.json'),get('/data/status.json')]);
   if(s.status==='fulfilled')ST=s.value;
   if(n.status==='fulfilled')N=n.value.map(x=>({...x,cat:x.cat||'공정서',items:x.items||[],gen:x.gen||[],chg:x.chg||[]})).sort((a,b)=>b.posted.localeCompare(a.posted));
   else fail='소식 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.';

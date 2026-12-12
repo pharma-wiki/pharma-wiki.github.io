@@ -243,7 +243,7 @@ function age_(d) { return Math.round((Date.parse(day_(new Date())) - Date.parse(
 function long_(d) { const [y, m, k] = (typeof d === 'string' ? d : day_(d)).split('-'); return `${+y}년${m ? ` ${+m}월` : ''}${k ? ` ${+k}일` : ''}`; }
 function esc_(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 function sort_(L) { const o = ['공정서', '품질·GMP', 'DI']; return L.sort((a, b) => o.indexOf(a.cat) - o.indexOf(b.cat) || b.posted.localeCompare(a.posted)); }
-function page_(n) { return SITE + '#/n/' + encodeURIComponent(n.id); }
+function page_(n) { return SITE + 'n/' + encodeURIComponent(n.id); }
 function link_(act, key) { return `${SITE}mail.html?a=${act}&k=${key}`; }
 function notices_() {
   const r = UrlFetchApp.fetch(SITE + 'data/notices.json?t=' + Date.now(), { muteHttpExceptions: true });

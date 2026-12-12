@@ -3,7 +3,7 @@ name: 사이트 배포
 on:
   push:
     branches: [main]
-    paths: ["site/**", "data/**", ".github/workflows/deploy.yml"]
+    paths: ["site/**", "data/**", "tools/**", ".github/workflows/deploy.yml"]
   workflow_dispatch:
   workflow_call:
 
@@ -35,8 +35,9 @@ jobs:
           cp data/notices.json data/status.json _site/data/
           # 브라우저가 파일을 10분 동안 기억해, 고친 직후에 새 화면과 옛 디자인이 섞인다. 내용이 바뀌면 주소도 바뀌게 한다
           v=$(cat site/*.css site/*.js | sha1sum | cut -c1-8)
-          sed -i -E "s#(href|src)=\"([a-z]+\.(css|js))\"#\1=\"\2?v=$v\"#" _site/*.html
+          sed -i -E "s#(href|src)=\"(/?[a-z]+\.(css|js))\"#\1=\"\2?v=$v\"#" _site/*.html
           test "$(grep -c "?v=$v" _site/index.html)" = 3
+          python3 tools/pages.py _site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
