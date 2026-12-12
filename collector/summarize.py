@@ -29,7 +29,7 @@ SYSTEM = """당신은 제약회사 품질 부서(QC, QA, 데이터 완전성 담
 - topic: 내용에 가장 어울리는 그림 하나. """ + ", ".join(f"{k}({v})" for k, v in TOPICS.items()) + """
 - sum: 한국어 2~4문장. 무엇이 바뀌는지, 언제 시행되는지(행정예고면 의견 제출 기한), 왜 중요한지 씁니다. 원문 문장을 길게 옮기지 않습니다. 부서별 할 일은 todo에 쓰고 여기에는 쓰지 않습니다.
 - items: 규격이나 시험방법이 실제로 바뀌는 개별 품목(의약품각조, 제제)만 넣습니다. 원문에 나열된 품목은 빠뜨리지 않습니다. 공정서 개정이 아니거나 해당 품목이 없으면 빈 배열입니다.
-  - name_ko: 원문에 적힌 국문 품목명을 글자 그대로 씁니다. 끝에 붙은 제형(정, 캡슐, 과립, 엑스 등)까지 빠뜨리지 않습니다. 여러 품목을 한 칸에 묶지 않습니다.
+  - name_ko: 원문에 적힌 국문 품목명을 글자 그대로 씁니다. 끝에 붙은 제형(정, 캡슐, 과립, 엑스 등)까지 빠뜨리지 않습니다. 여러 품목을 한 칸에 묶지 않습니다. 원문에 국문명이 없으면 빈 문자열입니다.
   - name_en: 원문에 영문명이 함께 적혀 있을 때만 그대로 씁니다. 없으면 null이며 직접 번역하지 않습니다.
   - change: 바뀌는 항목을 짧게 씁니다. 예: 정량법, 순도시험, 확인시험 신설
 - gen: 여러 품목에 걸리는 일반시험법, 통칙, 제제총칙의 변경입니다. name은 "별표 6" 같은 번호 없이 시험법이나 총칙의 이름만 원문 표기 그대로, change는 짧게 씁니다. 공정서 개정이 아니면 빈 배열입니다.
@@ -148,10 +148,15 @@ def validate(raw, source, known_dates=()):
     flat = _flat(source)
     items, dropped = [], []
     for ko, en, change in rows:
-        if not _flat(ko) or _flat(ko) not in flat:
-            dropped.append(ko)
+        found = lambda s: bool(_flat(s)) and _flat(s) in flat
+        hangul = bool(re.search("[가-힣]", ko))
+        # 영어 원문에서는 모델이 영문명을 국문 칸에 쓰기도 해서, 한글이 없으면 영문명으로 본다
+        name_en = en if found(en) else ko if found(ko) and not hangul else ""
+        name_ko = ko if found(ko) and hangul else ""
+        if not name_en and not name_ko:
+            dropped.append(ko or en)
             continue
-        items.append([en if _flat(en) and _flat(en) in flat else "", ko, change])
+        items.append([name_en, name_ko, change])
     gen = []
     for name, change in gens:
         name = re.sub(r"^별표\s*\d+\s*(?:의\s*)?(?:일반시험법\s+(?:중\s+)?)?", "", name)
@@ -165,7 +170,12 @@ def validate(raw, source, known_dates=()):
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", eff):
             raise Invalid("시행일 형식 오류")
         y, m, dd = map(int, eff.split("-"))
-        if not re.search(rf"{y}\s*[년.\-]\s*0?{m}\s*[월.\-]\s*0?{dd}(?!\d)", unicodedata.normalize("NFKC", source)):
+        mon = f"(?:{calendar.month_name[m]}|{calendar.month_abbr[m]})\\.?"
+        day = rf"0?{dd}(?:st|nd|rd|th)?"
+        forms = (rf"{y}\s*[년.\-]\s*0?{m}\s*[월.\-]\s*0?{dd}(?!\d)",  # 2027년 4월 1일, 2027-04-01
+                 rf"(?<!\d){day}\s+{mon},?\s+{y}",                         # 1 April 2027
+                 rf"{mon}\s+{day},?\s+{y}")                                  # April 1, 2027
+        if not any(re.search(f, unicodedata.normalize("NFKC", source), re.I) for f in forms):
             eff = None
     return {"title": title, "head": head, "topic": topic if topic in TOPICS else None, "sum": summary,
             "items": items, "gen": gen, "chg": chg, "todo": todo, "eff": eff}

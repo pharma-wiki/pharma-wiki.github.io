@@ -4,5 +4,7 @@
   "summary_timeout": 120,
   "summary_max_tries": 3,
   "summary_max_per_run": 12,
-  "source_max_chars": 150000
+  "source_max_chars": 150000,
+  "mail_feed_url": "https://script.google.com/macros/s/AKfycbybxT5oJmC2F57moBPL0xsJ2XZY-pgOWWeenUzqs8ReTCjyCaUo5rxviTZaw18tq9E28w/exec",
+  "mail_start": "2026-12-12"
 }

@@ -12,10 +12,11 @@ import sys
 import traceback
 
 from collector import summarize as ai
-from collector.sources import jp, kp, mfds_guide, mhra
+from collector.sources import jp, kp, mail, mfds_guide, mhra
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCES = {"kp_final": kp, "kp_notice": kp, "guide_officer": mfds_guide, "guide_public": mfds_guide, "mhra": mhra, "jp_draft": jp}
+SOURCES = {"kp_final": kp, "kp_notice": kp, "guide_officer": mfds_guide, "guide_public": mfds_guide, "mhra": mhra, "jp_draft": jp,
+           "ep_mail": mail, "usp_mail": mail}
 KEEP = ("title", "head", "topic", "sum", "items", "gen", "chg", "todo", "eff")
 NAMED = "개정 대상, 바뀐 내용은 원문 확인"
 
