@@ -112,5 +112,11 @@
     "state": "done",
     "tries": 0,
     "ver": 2
+  },
+  "jp_19-2_2026-12": {
+    "hash": "4fece7fef72439f70fd639c10cc849e045e6116ebcb6959d215e7ebf5bcb81b3",
+    "state": "failed",
+    "tries": 1,
+    "ver": 2
   }
 }
