@@ -12,10 +12,10 @@ import sys
 import traceback
 
 from collector import summarize as ai
-from collector.sources import kp, mfds_guide, mhra
+from collector.sources import jp, kp, mfds_guide, mhra
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCES = {"kp_final": kp, "kp_notice": kp, "guide_officer": mfds_guide, "guide_public": mfds_guide, "mhra": mhra}
+SOURCES = {"kp_final": kp, "kp_notice": kp, "guide_officer": mfds_guide, "guide_public": mfds_guide, "mhra": mhra, "jp_draft": jp}
 KEEP = ("title", "head", "topic", "sum", "items", "gen", "chg", "todo", "eff")
 NAMED = "개정 대상, 바뀐 내용은 원문 확인"
 
@@ -49,8 +49,37 @@ def fill_names(n, text):
 def build(entry, now, cfg, api, old=None):
     """공지 하나를 notices.json 형식으로 만든다. (공지, 처리 상태, 첨부 오류)를 돌려준다."""
     n, state, error, text = _build(entry, now, cfg, api, old)
-    fill_names(n, text)
+    source = SOURCES[n["source"]]
+    if hasattr(source, "finish"):
+        n.pop("source")
+        state = finish(source, n, entry, state, cfg, api)
+    else:
+        fill_names(n, text)
     return n, state, error
+
+
+def finish(source, n, entry, state, cfg, api):
+    """품목 목록을 원문 표에서 바로 만드는 출처(JP). 용어 번역은 요약이 끝난 뒤에만 하고,
+    번역을 못 하면 다음 실행에서 다시 하도록 pending으로 둔다. 그동안은 일본어 이름으로 싣는다."""
+    out = {"state": state}
+
+    def translate(terms):
+        if state != "done":
+            return {}
+        if api["error"] or api["left"] <= 0:
+            out["state"] = "pending"
+            return {}
+        api["left"] -= 1
+        try:
+            return ai.translate(terms, cfg, down=api["down"])
+        except ai.Unavailable as e:
+            api.update(error=str(e), temporary=e.temporary)
+            out["state"] = "pending"
+        except ai.Invalid as e:
+            print(f"::warning::{entry['id']} 용어 번역 검증 실패: {e}")
+        return {}
+    source.finish(n, entry, translate)
+    return out["state"]
 
 
 def _build(entry, now, cfg, api, old):
@@ -72,6 +101,8 @@ def _build(entry, now, cfg, api, old):
         n.update({k: old[k] for k in KEEP if k in old})
     if entry["all"]:
         n["all"] = entry["all"]
+    if entry.get("postedNote"):
+        n["postedNote"] = entry["postedNote"]  # 게시일을 날짜까지 알 수 없을 때 화면에 대신 쓰는 말
     if partial:
         n["partial"] = True
     if error or api["error"] or api["left"] <= 0:

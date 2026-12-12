@@ -1,4 +1,5 @@
 import json
+import types
 import pytest
 
 from collector.sources import jp
@@ -147,3 +148,67 @@ def test_translate_drops_bad_values(monkeypatch):
     fake_api(monkeypatch, ["{망가진"] * 2)
     with pytest.raises(summarize.Invalid):
         summarize.translate(["全般"], CFG)
+
+
+@pytest.fixture
+def jpdata(tmp_path, monkeypatch):
+    from collector import main
+    src = {"id": "jp_draft", "ph": "JP", "name": "PMDA", "url": "u", "mode": "auto", "last_attempt": None, "last_success": None, "error": None}
+    for name, v in (("notices", []), ("seen", {}), ("status", {"sources": [src], "summary": {}})):
+        (tmp_path / f"{name}.json").write_text(json.dumps(v), encoding="utf-8")
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(jp, "NAMES", {})
+    tables = {"000283747.pdf": OLD, "000283748.pdf": list(RAW)}
+    get = fake_pdfs(monkeypatch, tables)
+    monkeypatch.setattr(main, "SOURCES", {"jp_draft": types.SimpleNamespace(
+        fetch=lambda s: jp.fetch(s, get=get), source_text=jp.source_text, dates=jp.dates, finish=jp.finish)})
+    return tmp_path, tables
+
+
+def jp_answer():
+    return json.dumps({"title": "일본약국방 원안 의견모집", "head": "JP 개정 후보가 새로 나왔습니다", "topic": "books",
+                       "sum": "아목시실린캡슐 등의 개정 후보가 공개되었습니다. 해당 품목은 원안을 확인해야 합니다.",
+                       "items": [], "gen": [], "chg": [], "todo": {"QC": "원안의 시험법을 확인합니다.", "QA": None, "DI": None}, "eff": None},
+                      ensure_ascii=False)
+
+
+def terms(**pairs):
+    return json.dumps({"terms": [{"ja": k, "en": v, "ko": None} for k, v in pairs.items()]}, ensure_ascii=False)
+
+
+def test_jp_run_without_ai_lists_japanese_then_fills_in(jpdata, monkeypatch):
+    from collector import main
+    from collector.tests.test_collector import CFG, fake_api, read
+    data, _ = jpdata
+    fake_api(monkeypatch, [503])
+    assert main.run(data, CFG) == 0  # 혼잡은 하루 동안 조용히 미룬다
+    n = read(data, "notices")[0]
+    assert n["id"] == "jp_19-2_2026-12" and n["postedNote"] == "2026년 12월 의견모집" and n["items"][0][0] == "アモキシシリンカプセル"
+    assert n["src"] == "auto" and "source" not in n and read(data, "seen")["jp_19-2_2026-12"]["state"] == "pending"
+    calls = fake_api(monkeypatch, [jp_answer(), terms(アモキシシリンカプセル="Amoxicillin Capsules")])
+    assert main.run(data, CFG) == 0 and len(calls) == 2
+    n = read(data, "notices")[0]
+    assert n["items"][0][0] == "Amoxicillin Capsules (AI 번역)" and n["sum"] and read(data, "seen")["jp_19-2_2026-12"]["state"] == "done"
+    assert main.run(data, CFG) == 0 and len(calls) == 2
+
+
+def test_jp_translation_outage_retries_next_run(jpdata, monkeypatch):
+    from collector import main
+    from collector.tests.test_collector import CFG, fake_api, read
+    data, _ = jpdata
+    fake_api(monkeypatch, [jp_answer(), 429])
+    main.run(data, CFG)
+    assert read(data, "seen")["jp_19-2_2026-12"]["state"] == "pending" and read(data, "notices")[0]["sum"]
+
+
+def test_jp_same_month_update_is_redone(jpdata, monkeypatch):
+    from collector import main
+    from collector.tests.test_collector import CFG, fake_api, read
+    data, tables = jpdata
+    fake_api(monkeypatch, [jp_answer(), terms()])
+    main.run(data, CFG)
+    assert len(read(data, "notices")[0]["items"]) == 2
+    tables["000283748.pdf"].append(["30", "医薬品各条", "既", "リドカイン", "2026年12月", "融点", ""])
+    calls = fake_api(monkeypatch, [jp_answer(), terms()])
+    assert main.run(data, CFG) == 0 and len(calls) == 2
+    assert [i[0] for i in read(data, "notices")[0]["items"]] == ["アモキシシリンカプセル", "ニフェジピン徐放カプセル", "リドカイン"]
