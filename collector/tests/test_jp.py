@@ -212,3 +212,13 @@ def test_jp_same_month_update_is_redone(jpdata, monkeypatch):
     calls = fake_api(monkeypatch, [jp_answer(), terms()])
     assert main.run(data, CFG) == 0 and len(calls) == 2
     assert [i[0] for i in read(data, "notices")[0]["items"]] == ["アモキシシリンカプセル", "ニフェジピン徐放カプセル", "リドカイン"]
+
+
+def test_revision_word_is_not_read_as_a_count():
+    from collector import summarize
+    from collector.tests.test_collector import answer
+    src = "日本薬局方原案意見募集状況（日局19-2以降における改正候補）"
+    d = summarize.validate(answer(title="일본약국방 원안 의견모집", sum="JP19-2 개정 후보가 공개되었습니다. 2 개선 사항도 있습니다.", items=[], gen=[], eff=None), src)
+    assert d["sum"].startswith("JP19-2")
+    with pytest.raises(summarize.Invalid):
+        summarize.validate(answer(title="일본약국방 원안 의견모집", sum="JP19-2 개정 후보 19개가 공개되었습니다.", items=[], gen=[], eff=None), src)

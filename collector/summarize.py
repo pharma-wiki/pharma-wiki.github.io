@@ -126,7 +126,7 @@ def validate(raw, source, known_dates=()):
     allowed = (_numbers(source) | _months(source)).union(*(_numbers(k.replace("-", " ")) for k in known_dates if k))
     made_up = _numbers(f"{title}\n{summary}") - allowed
     # 개수는 AI가 잘못 세기 쉬우므로, 원문에도 개수로 적힌 수만 인정한다
-    count = r"(\d+)\s*(?:개(?!월)|건|종|가지|품목)"
+    count = r"(\d+)\s*(?:개(?![월정선])|건|종|가지|품목)"  # 개월, 개정, 개선은 개수가 아니다
     made_up |= set(re.findall(count, summary)) - set(re.findall(count, source))
     if made_up:
         raise Invalid(f"원문에 없는 수치: {', '.join(sorted(made_up))}")
