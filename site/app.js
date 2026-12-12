@@ -132,7 +132,7 @@ const pages={
       <div class="side"><a class="brief" href="/pharm">${img('blister')}<span><b>시행을 앞둔 개정 ${s.length}건</b>${s[0]?`가장 가까운 시행일 ${fmt(s[0].eff)}`:'시행일이 정해지면 알려 드립니다'}</span></a>
       <a class="mini" href="/changes">변경대비표 모아보기${img('compare')}</a>
       <a class="lnk" ${TPL}><span class="spine" style="--c:#0b8462;--t:#fff">XLSX</span>품목 양식 내려받기</a>
-      <a class="lnk" href="/mail"><span class="spine" style="--c:#1746d1;--t:#fff">MAIL</span>월요일마다 메일로 받기</a></div>
+      <a class="lnk" href="/weekly"><span class="spine" style="--c:#1746d1;--t:#fff">MAIL</span>월요일마다 메일로 받기</a></div>
       <div class="mid"><div class="tabs" role="tablist" aria-label="소식 종류"></div><div class="rail"></div><button type="button" class="nx" aria-label="다음 소식 보기">›</button></div>
     </section>
     <section class="w sec"><div class="sh"><h2>시행일이 정해진 개정</h2><a href="/pharm">시행 달력 보기</a></div>${s.length?`<div class="cards">${s.slice(0,4).map(n=>`<a class="tile" href="${link(n)}" style="--c:${org(n.ph).c}"><span class="in">${spine(n.ph)}<b>${esc(n.title)}</b></span>${art(n)}<span class="ft">${when(n)}</span></a>`).join('')}</div>`:empty('시행 예정인 개정이 없습니다.')}</section>
@@ -272,7 +272,7 @@ const parts=()=>here().slice(1).split('/').map(x=>{try{return decodeURIComponent
 function render(){
   clearInterval(timer);
   const [p='',a='']=parts();
-  const t=!p?pages.home():CATS[p]?pages.list(p,a):p==='changes'?pages.changes(a):p==='n'?pages.notice(a):p==='mine'?pages.mine():p==='mail'?pages.mail(a):p==='status'?pages.status():pages.lost();
+  const t=!p?pages.home():CATS[p]?pages.list(p,a):p==='changes'?pages.changes(a):p==='n'?pages.notice(a):p==='mine'?pages.mine():p==='weekly'?pages.mail(a):p==='status'?pages.status():pages.lost();
   document.title=t?`${t} | 파마위키`:'파마위키 | 공정서와 제약 품질 소식';
   const c=N.find(n=>n.id===a)?.cat,on=p==='n'?Object.keys(CATS).find(k=>CATS[k][0]===c)||'n':p;
   $$('#gnb a').forEach(x=>x.getAttribute('href')==='/'+on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
@@ -302,9 +302,10 @@ document.addEventListener('click',e=>{
 addEventListener('popstate',go);
 history.scrollRestoration='manual'; // 보던 자리는 go()가 되돌린다
 // 예전 주소(/#/n/...)로 들어오면 새 주소로 바꾼다. 메일과 공유된 링크에 남아 있다.
-// GitHub Pages가 /mail을 /mail/로 바꿔 여는 것도 여기서 정리한다
+// GitHub Pages가 /pharm을 /pharm/으로 바꿔 여는 것도 여기서 정리한다.
+// 주간 메일 안내는 /weekly다. /mail은 GitHub Pages가 mail.html(신청 양식)로 연결한다
 function tidy(){
-  const old=/^#\//.test(location.hash),p=old?location.hash.slice(1):location.pathname;
+  const old=/^#\//.test(location.hash),p=old?location.hash.slice(1).replace(/^\/mail(?=\/|$)/,'/weekly'):location.pathname;
   const to=(p.replace(/\/+$/,'')||'/')+(old?'':location.hash);
   if(to!==location.pathname+location.hash)history.replaceState(null,'',to);
 }

@@ -14,7 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-ROUTES = ["pharm", "gmp", "di", "changes", "mine", "status", "mail", "mail/privacy"]
+ROUTES = ["pharm", "gmp", "di", "changes", "mine", "status", "weekly", "weekly/privacy"]
 CATS = {"pharm": "공정서", "gmp": "품질·GMP", "di": "DI"}
 SAFE = re.compile(r"^[A-Za-z0-9_-]+$")  # 폴더 이름으로 그대로 쓸 수 있는 것만 만든다
 
