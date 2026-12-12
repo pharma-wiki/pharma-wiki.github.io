@@ -3,7 +3,9 @@
 
    신청 화면은 사이트의 mail.html이고, 여기서는 doPost로 받은 요청만 처리한다.
    구글이 만들어 주는 화면은 구글 계정을 여러 개 로그인한 브라우저에서 열리지 않아 쓰지 않는다.
-   setup, sample, daily는 본인이나 예약 실행인지 먼저 확인한다. */
+   setup, sample, daily는 본인이나 예약 실행인지 먼저 확인한다.
+   EDQM과 USP가 이 계정으로 보낸 소식 메일을 사이트 수집기에 넘기는 일도 한다(feed_).
+   그 열쇠는 이 계정의 스크립트 속성 FEED_KEY와 저장소 Secrets의 MAIL_FEED_KEY에만 둔다. */
 
 const SITE = 'https://pharma-wiki.github.io/';
 const CONTACT = 'pharmawiki.news@gmail.com';
@@ -133,7 +135,8 @@ function cleanup_() {
 function doPost(e) {
   let q = null;
   try { q = JSON.parse(e.postData.contents); } catch (x) { /* 아래에서 거절한다 */ }
-  const r = !q ? { ok: false, msg: '요청이 올바르지 않습니다.' } : q.act === 'subscribe' ? subscribe_(q.mail, q.agree) : finish_(q.act, q.key);
+  const r = !q ? { ok: false, msg: '요청이 올바르지 않습니다.' } : q.act === 'subscribe' ? subscribe_(q.mail, q.agree)
+    : q.act === 'feed' ? feed_(q.key) : finish_(q.act, q.key);
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -229,6 +232,43 @@ function confirm_(u) {
 }
 
 // ── 공통 ─────────────────────────────────────────────────
+// ── 수집기에 넘기는 공정서 소식 메일 ────────────────────
+// EDQM과 USP 사이트는 프로그램 접속을 막아 두어, 이 계정으로 구독한 소식 메일을 사이트 수집기가 가져간다.
+// 수신 거부, 설정 링크처럼 이 계정에만 통하는 링크와 이 계정 주소는 지우고 넘긴다. 신청자 명단과는 관계없다.
+const FEED_FROM = ['edqm.eu', 'usp.org', 'uspnf.com'];
+const FEED_DAYS = 150, FEED_MAX = 40;
+const PRIVATE = /unsubscribe|preference|opt-?out|manage|profile|web ?version|in (your )?browser|forward|subscri|privacy|%40|@/i;
+const TRACK = /^(utm_\w+|mkt_tok|_hsenc|_hsmi|mc_cid|mc_eid)$/i;
+
+function feed_(key) {
+  const want = props_().getProperty('FEED_KEY');
+  if (!want || String(key || '') !== want) return { ok: false, msg: '권한이 없습니다.' };
+  const mails = [];
+  GmailApp.search(`from:(${FEED_FROM.join(' OR ')}) newer_than:${FEED_DAYS}d`, 0, FEED_MAX).forEach(t => t.getMessages().forEach(m => {
+    const from = ((m.getFrom().match(/<([^>]+)>/) || [])[1] || m.getFrom()).trim().toLowerCase();
+    if (!FEED_FROM.some(d => from.endsWith('@' + d) || from.endsWith('.' + d))) return; // 검색은 글자만 맞춰 보므로 보낸 곳을 다시 확인한다
+    mails.push({ id: m.getId(), from, subject: m.getSubject(), date: m.getDate().toISOString(), text: plain_(m.getPlainBody()), links: links_(m.getBody()) });
+  }));
+  return { ok: true, mails };
+}
+function ours_(host) { host = host.toLowerCase(); return FEED_FROM.some(d => host === d || host.endsWith('.' + d)); }
+function plain_(s) {
+  return String(s || '').replace(/<?https?:\/\/[^\s>]+>?/g, '').split(CONTACT).join('')
+    .replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 30000);
+}
+function links_(html) {
+  const out = [], seen = {};
+  String(html || '').replace(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href, inner) => {
+    const text = inner.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    const m = href.replace(/&amp;/g, '&').match(/^https:\/\/([^\/?#]+)([^?#]*)(?:\?([^#]*))?/i);
+    if (!m || !text || !ours_(m[1]) || PRIVATE.test(text) || PRIVATE.test(href)) return;
+    const q = (m[3] || '').split('&').filter(p => p && !TRACK.test(p.split('=')[0]));
+    const url = 'https://' + m[1].toLowerCase() + m[2] + (q.length ? '?' + q.join('&') : '');
+    if (!seen[url]) { seen[url] = 1; out.push({ text: text.slice(0, 200), url }); }
+  });
+  return out.slice(0, 60);
+}
+
 function props_() { return PropertiesService.getScriptProperties(); }
 function sheet_(name) { return SpreadsheetApp.openById(props_().getProperty('SHEET')).getSheetByName(name); }
 function rows_(name) { return sheet_(name).getDataRange().getValues().slice(1); }

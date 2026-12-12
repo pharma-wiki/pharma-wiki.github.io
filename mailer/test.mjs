@@ -33,6 +33,7 @@ function world({ at = '2026-12-12T15:00:00+09:00', quota = 100 } = {}) {
     ScriptApp: { getProjectTriggers: () => [...w.triggers], deleteTrigger: t => { w.triggers = w.triggers.filter(x => x !== t); },
       newTrigger: fn => { const t = { fn, getUniqueId: () => 'trigger-1' }, b = new Proxy({}, { get: (_, k) => k === 'create' ? () => void w.triggers.push(t) : () => b }); return b; } },
     Session: { getActiveUser: () => ({ getEmail: () => w.owner ? 'o@x' : '' }), getEffectiveUser: () => ({ getEmail: () => 'o@x' }) },
+    GmailApp: { search: (q, start, max) => { w.query = [q, start, max]; return (w.inbox || []).map(m => ({ getMessages: () => [m] })); } },
     UrlFetchApp: { fetch: () => ({ getResponseCode: () => w.web, getContentText: () => JSON.stringify(w.data) }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => { const o = { s, setMimeType: () => o }; return o; } },
     Utilities: { getUuid: () => `00000000-0000-4000-8000-${String(++uid).padStart(12, '0')}`,
@@ -162,4 +163,32 @@ test('소식이 많으면 열 건까지만 요약하고 나머지는 제목만 �
 
 test('준비를 다시 실행해도 명단과 예약이 겹치지 않는다', () => {
   const w = world(); w.join('a@b.kr'); w.g.setup(); assert.equal(w.people().length, 1); assert.equal(w.triggers.length, 1);
+});
+
+const mail = (id, from, subject, plain, html = '') => ({ getId: () => id, getFrom: () => from, getSubject: () => subject,
+  getDate: () => new Date('2026-12-10T09:00:00Z'), getPlainBody: () => plain, getBody: () => html });
+
+test('수집기에는 열쇠가 맞을 때만 EDQM과 USP 메일을 넘기고, 이 계정에만 통하는 링크는 지운다', () => {
+  const w = world();
+  w.inbox = [
+    mail('m1', 'EDQM <newsletter@edqm.eu>', 'EDQM Newsletter December 2026',
+      'Ph. Eur. Issue 13.4 is out <https://www.edqm.eu/en/news/x?utm_source=nl&id=7>\nSent to pharmawiki.news@gmail.com\n\n\n\nBye',
+      '<a href="https://www.edqm.eu/en/news/x?utm_source=nl&amp;id=7">Issue&nbsp;13.4</a>' +
+      '<a href="https://www.edqm.eu/unsubscribe?u=SECRET">Unsubscribe</a><a href="https://www.edqm.eu/p?e=pharmawiki.news%40gmail.com">Read</a>' +
+      '<a href="https://evil.example.com/x">Other</a><a href="https://go.usp.org/l/1?mkt_tok=SECRET">Manage your preferences</a>'),
+    mail('m2', 'USP <usp@mail.usp.org>', 'Revision Bulletin posted', 'Revision Bulletin: Metformin Tablets <https://www.uspnf.com/rb?mkt_tok=SECRET>',
+      '<a href="https://www.uspnf.com/rb?mkt_tok=SECRET">Metformin Tablets</a>'),
+    mail('m3', 'Someone <a@fake-edqm.eu.example.com>', 'Spoof', 'x')];
+  assert.deepEqual(w.post({ act: 'feed', key: 'k' }), { ok: false, msg: '권한이 없습니다.' }, '열쇠를 정하기 전에는 아무것도 주지 않는다');
+  w.props.set('FEED_KEY', 'right-key-0123456789');
+  assert.equal(w.post({ act: 'feed', key: 'wrong' }).ok, false);
+  const r = w.post({ act: 'feed', key: 'right-key-0123456789' });
+  assert.ok(r.ok); assert.match(w.query[0], /from:\(edqm\.eu OR usp\.org OR uspnf\.com\) newer_than:150d/);
+  assert.deepEqual(r.mails.map(m => [m.id, m.from]), [['m1', 'newsletter@edqm.eu'], ['m2', 'usp@mail.usp.org']]);
+  const [ep, usp] = r.mails;
+  assert.equal(ep.text, 'Ph. Eur. Issue 13.4 is out\nSent to\n\nBye');
+  assert.deepEqual(ep.links, [{ text: 'Issue 13.4', url: 'https://www.edqm.eu/en/news/x?id=7' }]);
+  assert.deepEqual(usp.links, [{ text: 'Metformin Tablets', url: 'https://www.uspnf.com/rb' }]);
+  assert.ok(!JSON.stringify(r).includes('SECRET') && !JSON.stringify(r).includes('pharmawiki.news'));
+  assert.equal(ep.date, '2026-12-10T09:00:00.000Z'); assert.equal(ep.subject, 'EDQM Newsletter December 2026');
 });
