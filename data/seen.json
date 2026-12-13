@@ -125,5 +125,41 @@
     "tries": 0,
     "ver": 2,
     "note": "손으로 넣은 ichq1과 같은 글"
+  },
+  "ich_key-outcomes-of-ich-53-assembly-in-prague": {
+    "hash": "5c0730c2fa70f09dbf60136ba851e81978cd9c58e187298e6e7855de7bf1f102",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "ema_ich-q1-guideline-stability-testing-drug-substances-drug-products-step-5_en": {
+    "hash": "28379469805d8a65619b671d13e0ac49901da4aa400927a66e1a451a6a7dde13",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "ema_concept-paper-revision-guidelines-good-manufacturing-practice-medicinal-products": {
+    "hash": "db7b8d4f31734005b59a67613875145d85c2485e8bc44418828de92fdc445ca6",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "ema_ich-q3cr10-guideline-revised-monographs-compounds-specific-pdes-dichloromethane-": {
+    "hash": "31cae5e8b97b6af08ac19d130753f03ab9b6fb36575394dfa52ea10ae68b2d2a",
+    "state": "failed",
+    "tries": 1,
+    "ver": 2
+  },
+  "pics_150": {
+    "hash": "131d559c07bc3ba3d74ca86581b0f0bd90fb4d333b6a71941c65a0e4bcd989f2",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "pics_149": {
+    "hash": "6e565113d67a667f3b28ac93cd0a7a7a1ab666da9e218fe74bd5d5af9f8a499b",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
   }
 }
