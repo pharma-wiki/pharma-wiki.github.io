@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 처음 온 사람을 위한 따라 하기 설명서. 스크립트 없이 이 사이트의 글꼴과 그림만 쓴다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>이용 안내 | 파마위키</title>
+<meta name="description" content="파마위키를 처음 쓰는 QC, QA, DI 담당자를 위한 따라 하기 안내입니다.">
+<meta property="og:title" content="파마위키 이용 안내">
+<meta property="og:description" content="처음 오셨나요? 5분이면 다 쓸 수 있어요">
+<meta property="og:image" content="https://pharma-wiki.github.io/img/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='rotate(-38 16 16)'%3E%3Crect x='2' y='9' width='28' height='14' rx='7' fill='%23fff' stroke='%2316181d' stroke-width='2'/%3E%3Cpath d='M16 10H9a6 6 0 0 0 0 12h7z' fill='%23e8452c'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/font/pretendard.css">
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#16181d; --sub:#555d73; --line:#e3e7f0;
+  --blue:#1746d1; --blue-soft:#e8efff; --ok:#0b8462; --ok-soft:#e5f5ee; --warn:#b4570a; --warn-soft:#fff2e2; --bad-soft:#fdecea;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,sans-serif;line-height:1.75;font-size:17px;word-break:keep-all}
+a{color:var(--blue)}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+
+/* 머리 */
+header.hero{background:var(--blue);color:#fff;padding:28px 0 40px}
+.back{display:inline-block;color:#fff;opacity:.85;font-size:15px;text-decoration:none;margin-bottom:22px}
+.back:hover{opacity:1;text-decoration:underline}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;background:#fff;color:var(--ink);padding:6px 16px 6px 12px;border-radius:999px;width:max-content}
+.cap{display:inline-block;width:30px;height:15px;border-radius:99px;background:linear-gradient(90deg,#e8452c 50%,#fff 0);box-shadow:inset 0 0 0 2px #16181d;transform:rotate(-38deg);flex:none}
+.hero h1{font-size:clamp(28px,6vw,42px);line-height:1.3;margin:22px 0 12px;font-weight:900}
+.hero p{margin:0;font-size:18px;opacity:.92}
+
+/* 목차 */
+nav.toc{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:6px 12px;border-radius:999px;background:var(--bg)}
+nav.toc a:hover{background:var(--blue-soft);color:var(--blue)}
+
+section{padding:44px 0 8px;scroll-margin-top:56px}
+h2{font-size:26px;font-weight:900;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 .num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--blue);color:#fff;font-size:17px;flex:none}
+.lead{color:var(--sub);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0}
+.grid{display:grid;gap:14px}
+@media(min-width:640px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+
+/* 공정서 책. 색은 사이트의 공정서 꼬리표와 같다 */
+.books{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.book{border-radius:10px;padding:12px 8px 10px;color:#fff;text-align:center;position:relative}
+.book b{display:block;font-size:20px;font-weight:900}
+.book span{font-size:12px;opacity:.95}
+.book::after{content:"";position:absolute;right:8px;top:0;bottom:0;width:4px;border-left:2px solid rgba(255,255,255,.6);border-right:2px solid rgba(255,255,255,.6)}
+.kp{background:#1746d1}.ep{background:#0b8462}.bp{background:#f3b21b;color:#16181d}.jp{background:#6c4bd8}.usp{background:#d93a22}
+.bp::after{border-color:rgba(0,0,0,.35)}
+@media(max-width:520px){.books{grid-template-columns:repeat(3,1fr)}}
+.orgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.org{background:#16181d;color:#fff;font-size:13px;font-weight:700;padding:2px 10px;border-radius:4px}
+
+/* 화면 그림 */
+.mock{background:#fff;color:#16181d;border-radius:16px;overflow:hidden;border:1px solid #dfe3ec;box-shadow:0 10px 30px rgba(20,30,70,.08)}
+.m-tag{display:block;background:#16181d;color:#fff;font-size:12px;padding:4px 12px}
+.m-bar{display:flex;align-items:center;justify-content:center;gap:8px;background:#f3b21b;font-size:13px;font-weight:700;padding:7px}
+.m-bar u{text-decoration:underline}
+.m-top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #eee}
+.m-logo{font-weight:900;flex:none}
+.m-search{flex:1;border:2px solid #1746d1;border-radius:999px;padding:6px 12px;font-size:13px;color:#888;min-width:0;white-space:nowrap;overflow:hidden}
+.m-mine{flex:none;border:1px solid #ccc;border-radius:999px;padding:5px 10px;font-size:12px}
+.m-menu{display:flex;gap:14px;padding:10px 14px;font-size:13px;font-weight:700;border-bottom:1px solid #eee;overflow:hidden;white-space:nowrap}
+.m-stage{display:flex;align-items:flex-end;gap:6px;padding:14px 14px 0;background:#eef2ff;font-size:12px}
+.m-stage i{display:grid;place-items:center;width:46px;height:38px;border-radius:5px 5px 0 0;color:#fff;font-style:normal;font-weight:900}
+.m-stage i.on{height:54px}
+.m-stage .lbl{margin-left:auto;align-self:center;padding-bottom:10px;color:#555d73}
+.m-body{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:14px}
+.m-side{display:grid;gap:5px;font-size:12px}
+.m-side div{background:#f6f7fa;border-radius:8px;padding:6px 8px}
+.m-side div:first-child{background:#eef2ff;font-weight:700}
+.m-tabs{display:flex;gap:6px;font-size:12px;font-weight:700;margin-bottom:8px;flex-wrap:wrap}
+.m-tabs span{border-radius:999px;padding:2px 9px;background:#f0f2f6}
+.m-tabs span:first-of-type{background:#16181d;color:#fff}
+.m-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.m-cards div{background:#f6f7fa;border-radius:8px;padding:8px;font-size:11px}
+.m-cards em{font-style:normal;color:#d93a22;font-weight:700}
+.badge{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#d93a22;color:#fff;font-size:12px;font-weight:900;flex:none;vertical-align:middle}
+.legend{margin-top:16px;display:grid;gap:10px}
+.legend div{display:flex;gap:10px;align-items:flex-start}
+
+/* 메뉴 카드 */
+.menu-card p{color:var(--sub);font-size:15px}
+.menu-card .tag{display:inline-block;font-size:12px;font-weight:700;background:var(--blue-soft);color:var(--blue);padding:2px 8px;border-radius:6px;margin-bottom:8px}
+
+/* 단어장 */
+.words{display:grid;gap:10px;margin:0}
+.word{display:grid;grid-template-columns:150px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.word dt{font-weight:900}
+.word dd{margin:0;color:var(--sub)}
+@media(max-width:560px){.word{grid-template-columns:1fr;gap:2px}}
+
+/* 단계 */
+.steps{counter-reset:s;display:grid;gap:12px}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 18px 66px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:900}
+.step h3{margin:0 0 4px;font-size:18px}
+.step p{margin:0;color:var(--sub)}
+.step ul{margin:8px 0 0;padding-left:20px;color:var(--sub)}
+
+/* 대비표 예시 */
+.cmp{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;overflow:hidden;margin-top:12px;font-size:15px}
+.cmp div{padding:14px}
+.cmp .old{background:var(--bad-soft)}
+.cmp .new{background:var(--ok-soft)}
+.cmp b{display:block;font-size:13px;margin-bottom:4px}
+.cmp .old b{color:#c0392b}.cmp .new b{color:var(--ok)}
+
+/* 표 */
+.tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left}
+.tbl th{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.c-ok{background:var(--ok-soft);color:var(--ok)}
+.c-warn{background:var(--warn-soft);color:var(--warn)}
+.c-blue{background:var(--blue-soft);color:var(--blue)}
+
+/* 알림 상자 */
+.note{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:16px 18px;margin-top:14px}
+.note .ic{font-size:22px;line-height:1.3}
+.note p{margin:0}
+.n-tip{background:var(--blue-soft)}
+.n-warn{background:var(--warn-soft)}
+.n-ok{background:var(--ok-soft)}
+
+/* 자주 묻는 질문 */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--blue);font-weight:900;font-size:20px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin:10px 0 0;color:var(--sub)}
+
+.go{display:inline-flex;align-items:center;gap:6px;margin-top:14px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:999px;font-size:15px}
+footer{padding:48px 0 60px;color:var(--sub);font-size:14px;text-align:center}
+footer a{margin:0 6px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="back" href="/">← 파마위키로 가기</a>
+    <span class="logo"><span class="cap"></span>파마위키</span>
+    <h1>처음 오셨나요?<br>5분이면 다 쓸 수 있어요</h1>
+    <p>국내외 공정서 개정과 GMP, 데이터 완전성(DI) 소식을 한국어 요약과 변경대비표로 모은 사이트입니다. 무엇이 언제 바뀌고 내 부서는 무엇을 확인해야 하는지 해외 원문을 찾아 읽기 전에 먼저 알 수 있어요.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <div class="wrap">
+    <a href="#what">무슨 소식</a>
+    <a href="#screen">첫 화면</a>
+    <a href="#menu">메뉴</a>
+    <a href="#words">화면에 나오는 말</a>
+    <a href="#read">소식 읽기</a>
+    <a href="#mine">내 품목</a>
+    <a href="#search">검색</a>
+    <a href="#mail">주간 메일</a>
+    <a href="#faq">질문</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="what">
+  <h2><span class="num">1</span>여기서 보는 소식</h2>
+  <p class="lead">크게 세 갈래예요. 메뉴 이름도 이 세 가지로 나뉘어 있어요.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>공정서</h3>
+      <p>다섯 공정서의 개정 공지와 시행일이에요. 공정서마다 정해진 색 꼬리표가 붙어 있어서 색만 보고도 어느 공정서 소식인지 알 수 있어요.</p>
+      <div class="books">
+        <div class="book kp"><b>KP</b><span>대한민국약전</span></div>
+        <div class="book usp"><b>USP</b><span>미국약전</span></div>
+        <div class="book ep"><b>EP</b><span>유럽약전</span></div>
+        <div class="book bp"><b>BP</b><span>영국약전</span></div>
+        <div class="book jp"><b>JP</b><span>일본약국방</span></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>품질·GMP</h3>
+        <p>국내외 기관이 낸 GMP와 품질 지침 소식이에요.</p>
+        <div class="orgs"><span class="org">식약처</span><span class="org">ICH</span><span class="org">EMA</span><span class="org">PIC/S</span><span class="org">MHRA</span></div>
+      </div>
+      <div class="card">
+        <h3>DI</h3>
+        <p>데이터 완전성, 전자 기록, 감사추적, AI 활용 소식과 늘 찾아보는 기본 지침이에요.</p>
+      </div>
+    </div>
+  </div>
+  <div class="note n-tip"><span class="ic">💡</span><p>소식을 어디서 어떤 방법으로 가져오고 요약을 어떻게 만드는지는 <a href="/sources">출처 및 근거</a>에 따로 적어 두었어요.</p></div>
+</section>
+
+<section id="screen">
+  <h2><span class="num">2</span>첫 화면 둘러보기</h2>
+  <p class="lead">첫 화면을 단순하게 그려 봤어요. 빨간 번호를 아래 설명과 맞춰 보세요.</p>
+  <div class="mock" aria-hidden="true">
+    <span class="m-tag">예시 화면이에요. 날짜와 숫자는 그날그날 바뀌어요.</span>
+    <div class="m-bar"><span class="badge">1</span> 2027.01.01 시행, 유럽약전 13.1 (D-18) <u>확인하기</u> ✕</div>
+    <div class="m-top">
+      <span class="m-logo">파마위키</span>
+      <span class="m-search"><span class="badge">2</span> 성분명, 시험법, 기관 이름으로 찾기</span>
+      <span class="m-mine"><span class="badge">3</span> 내 품목 확인하기</span>
+    </div>
+    <div class="m-menu"><span class="badge">4</span> 홈&nbsp; 공정서&nbsp; 품질·GMP&nbsp; DI&nbsp; 변경대비표&nbsp; 내 품목&nbsp; 주간 메일</div>
+    <div class="m-stage"><span class="badge" style="align-self:center;margin-bottom:10px;margin-right:4px">5</span><i class="kp">KP</i><i class="ep on">EP</i><i class="bp">BP</i><i class="jp">JP</i><i class="usp">USP</i><span class="lbl">공정서별 가장 중요한 소식</span></div>
+    <div class="m-body">
+      <div class="m-side"><span class="badge">6</span><div>시행을 앞둔 개정 N건</div><div>변경대비표 모아보기</div><div>품목 양식 내려받기</div><div>월요일마다 메일로 받기</div><div>처음이신가요? 이용 안내</div></div>
+      <div>
+        <div class="m-tabs"><span class="badge">7</span><span>곧 시행</span><span>최신 개정</span><span>품질·GMP</span><span>DI</span></div>
+        <div class="m-cards">
+          <div>EP 13.1<br><em>D-18</em></div>
+          <div>BP 2027<br><em>D-18</em></div>
+          <div>EP 13.2<br><em>D-108</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="legend">
+    <div><span class="badge">1</span><span><b>맨 위 띠</b>: 시행일이 60일 안으로 다가온 개정이 있으면 노란 띠로 알려 줘요. 소식 수집이 실패했을 때는 같은 자리에 분홍 띠로 알려요. 오른쪽 ✕로 닫을 수 있어요.</span></div>
+    <div><span class="badge">2</span><span><b>검색창</b>: 성분 이름이나 시험법 이름을 넣어 찾아요. (7번에서 자세히)</span></div>
+    <div><span class="badge">3</span><span><b>내 품목 확인하기</b>: 우리 회사 품목에 걸리는 개정만 골라 보는 곳이에요. (6번에서 자세히)</span></div>
+    <div><span class="badge">4</span><span><b>메뉴</b>: 소식을 종류별로 나눠 봐요. (3번에서 자세히)</span></div>
+    <div><span class="badge">5</span><span><b>공정서 책장</b>: 공정서마다 지금 가장 중요한 소식을 한 건씩 골라 보여 줘요. 책을 누르면 그 공정서 소식으로 바뀌어요. 시행일이 확정되지 않았거나 추정이면 그렇게 적혀 있어요.</span></div>
+    <div><span class="badge">6</span><span><b>바로가기</b>: 시행을 앞둔 개정, 변경대비표, 품목 양식, 주간 메일, 이 안내로 바로 가요.</span></div>
+    <div><span class="badge">7</span><span><b>소식 카드</b>: 곧 시행, 최신 개정, 품질·GMP, DI 탭을 바꿔 가며 봐요. 빨간 D-숫자는 시행까지 남은 날이에요.</span></div>
+  </div>
+  <p>화면을 내리면 <b>시행일이 정해진 개정</b>, <b>무엇이 어떻게 바뀌었나</b>(변경대비표 미리보기), <b>분야별 새 소식</b>이 이어져요.</p>
+</section>
+
+<section id="menu">
+  <h2><span class="num">3</span>메뉴는 이렇게 나뉘어 있어요</h2>
+  <p class="lead">화면 위쪽 메뉴 7개가 각각 하는 일이에요.</p>
+  <div class="grid g2">
+    <div class="card menu-card"><span class="tag">홈</span><h3>한눈에 보기</h3><p>곧 시행될 개정과 새로 들어온 소식을 모아 보여 줘요.</p></div>
+    <div class="card menu-card"><span class="tag">공정서</span><h3>개정 공지와 시행일</h3><p>맨 위 시행 달력에서 이번 달부터 열두 달 동안 언제 무엇이 시행되는지 봐요. 아래 꼬리표를 누르면 한 공정서 소식만 남아요.</p></div>
+    <div class="card menu-card"><span class="tag">품질·GMP</span><h3>GMP와 품질 지침</h3><p>식약처, ICH, EMA, PIC/S, MHRA 소식이에요. 기관 꼬리표로 거를 수 있어요.</p></div>
+    <div class="card menu-card"><span class="tag">DI</span><h3>데이터 완전성</h3><p>DI 소식 아래에 늘 찾아보는 기본 지침을 모아 두었어요.</p></div>
+    <div class="card menu-card"><span class="tag">변경대비표</span><h3>전과 후를 나란히</h3><p>왼쪽 목록에서 소식을 고르면 바뀌기 전과 후, 부서별 할 일, 바뀌는 품목, 일반시험법 변경을 한 화면에서 봐요.</p></div>
+    <div class="card menu-card"><span class="tag">내 품목</span><h3>우리 품목만 골라 보기</h3><p>품목 엑셀을 올리면 걸리는 개정만 골라 줘요.</p></div>
+    <div class="card menu-card"><span class="tag">주간 메일</span><h3>메일로 받아 보기</h3><p>새 소식이 있는 주 월요일 아침에 요약을 메일로 보내 줘요.</p></div>
+  </div>
+</section>
+
+<section id="words">
+  <h2><span class="num">4</span>화면에 나오는 말</h2>
+  <p class="lead">파마위키에서 쓰는 표시를 정리했어요.</p>
+  <dl class="words">
+    <div class="word"><dt>D-18</dt><dd>시행일까지 18일 남았다는 뜻이에요. 시행일이 지나면 "시행 중", 당일에는 "오늘 시행"으로 바뀌어요.</dd></div>
+    <div class="word"><dt>(추정)</dt><dd>공식 시행일이 공개되지 않아 지난 일정을 보고 짐작한 날짜예요. 원문에서 꼭 확인하세요.</dd></div>
+    <div class="word"><dt><span class="chip c-blue">행정예고</span> <span class="chip c-blue">의견모집</span></dt><dd>아직 확정 전이에요. 바꾸려는 안을 공개하고 의견을 받는 단계라 내용이 달라질 수 있어요.</dd></div>
+    <div class="word"><dt><span class="chip c-ok">확정</span></dt><dd>바뀌는 내용이 정해졌어요. 시행일에 맞춰 준비하면 돼요.</dd></div>
+    <div class="word"><dt><span class="chip c-warn">신속 개정</span></dt><dd>정기 판을 기다리지 않고 급히 고치는 개정이에요. 시행까지 시간이 짧을 수 있어요.</dd></div>
+    <div class="word"><dt>QC · QA · DI</dt><dd>변경대비표와 할 일을 부서별로 나눌 때 쓰는 이름이에요. 내 부서 줄만 읽어도 돼요.</dd></div>
+  </dl>
+</section>
+
+<section id="read">
+  <h2><span class="num">5</span>따라 해 보기: 소식 하나 읽기</h2>
+  <p class="lead">카드 하나를 눌러서 끝까지 읽는 순서예요.</p>
+  <div class="steps">
+    <div class="step"><h3>궁금한 소식 카드를 눌러요</h3><p>첫 화면이나 공정서 메뉴에 있는 카드 아무거나 눌러 보세요. 소식 화면이 열려요.</p></div>
+    <div class="step"><h3>정보 상자부터 봐요</h3><p>기관 이름, 게시일, 시행일이 모여 있어요. 시행일을 먼저 확인하는 습관을 들이면 좋아요.</p></div>
+    <div class="step">
+      <h3>"무엇이 바뀌나"에서 전과 후를 비교해요</h3>
+      <p>바뀌기 전과 바뀐 뒤를 나란히 놓아 보여 줘요. 아래는 실제 소식을 예로 든 거예요.</p>
+      <div class="cmp">
+        <div class="old"><b>기존</b>엔도톡신시험법은 제1법이나 제2법 중에서 골라 시험</div>
+        <div class="new"><b>변경</b>제3법(rFC)이 새로 생겨서 세 방법 중에서 골라 시험</div>
+      </div>
+    </div>
+    <div class="step">
+      <h3>"부서별로 확인할 일"을 읽어요</h3>
+      <p>같은 소식이라도 맡은 일에 따라 할 일이 달라요. 예를 들면 이래요.</p>
+      <div class="scroll">
+        <table class="tbl">
+          <tr><th>부서</th><th>할 일 예시</th></tr>
+          <tr><td><b>QC</b></td><td>시험법을 검토하고 시험기준서를 고쳐요</td></tr>
+          <tr><td><b>QA</b></td><td>변경관리를 열고 허가 내용과 맞는지 봐요</td></tr>
+          <tr><td><b>DI</b></td><td>새 장비의 전자 기록과 감사추적 설정을 봐요</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="step"><h3>"원문 보기"로 꼭 확인해요</h3><p>요약은 AI가 만든 것이라 틀릴 수 있어요. 실제 업무에 쓰기 전에는 원문 보기를 눌러 확인해 주세요.</p></div>
+    <div class="step"><h3>동료에게 보낼 때는 주소를 복사해요</h3><p>소식마다 주소가 따로 있어요. 브라우저 주소창의 주소를 복사해 메신저나 메일로 보내면 받는 사람도 같은 소식이 바로 열려요.</p></div>
+  </div>
+  <a class="go" href="/pharm">공정서 소식 보러 가기 →</a>
+</section>
+
+<section id="mine">
+  <h2><span class="num">6</span>따라 해 보기: 내 품목만 골라 보기</h2>
+  <p class="lead">파마위키에서 가장 쓸모 있는 기능이에요. 많은 소식 중에서 우리 품목에 걸리는 것만 남겨 줘요.</p>
+  <div class="steps">
+    <div class="step"><h3>품목 양식을 내려받아요</h3><p>첫 화면의 "품목 양식 내려받기"나 내 품목 화면의 같은 버튼을 누르면 엑셀 파일이 받아져요.</p></div>
+    <div class="step">
+      <h3>엑셀에 우리 품목을 적어요</h3>
+      <p>규칙은 네 가지예요.</p>
+      <ul>
+        <li><b>국문 품목명</b>은 KP 소식과 비교할 때 써요.</li>
+        <li><b>영문명</b>은 USP, EP, BP, JP 소식과 비교할 때 써요. 공정서 표제와 같은 철자로 적어 주세요.</li>
+        <li>품목에 적용하는 공정서 칸에 <b>O</b>를 적어요.</li>
+        <li>Besylate와 Besilate처럼 영어 철자가 두 가지면 다른 철자를 <b>영문 이표기</b> 칸에 적어요.</li>
+      </ul>
+    </div>
+    <div class="step"><h3>내 품목 화면에 엑셀을 올려요</h3><p>파일을 네모 칸에 끌어다 놓거나 칸을 눌러 골라요. 올리기 전에는 예시 품목으로 만든 결과가 미리 보여요.</p></div>
+    <div class="step">
+      <h3>결과를 읽어요</h3>
+      <p>소식마다 우리 품목이 어떻게 걸렸는지 알려 줘요. 이름 일치가 있는 소식이 맨 위에 와요.</p>
+      <div class="scroll">
+        <table class="tbl">
+          <tr><th>표시</th><th>무슨 뜻이에요?</th><th>어떻게 해요?</th></tr>
+          <tr><td><span class="chip c-ok">이름 일치</span></td><td>우리 품목 이름이 소식에 그대로 나왔어요</td><td>먼저 확인해요</td></tr>
+          <tr><td><span class="chip c-blue">같은 성분</span></td><td>성분은 같은데 제형이 달라요 (원료와 정제처럼)</td><td>우리 품목도 해당하는지 원문으로 봐요</td></tr>
+          <tr><td><span class="chip c-warn">전체 점검</span></td><td>기관이 바뀌는 품목 목록을 공개하지 않았어요</td><td>그 공정서를 쓰는 품목을 모두 직접 확인해요. 눌러 펼치면 해당 품목 이름이 나와요</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="step"><h3>"함께 확인할 일반시험법"도 봐요</h3><p>맨 아래에는 여러 품목에 한꺼번에 영향을 주는 시험법 변경이 모여 있어요. 우리 품목 중 그 시험법을 쓰는 게 있는지 확인해 주세요.</p></div>
+  </div>
+  <div class="note n-ok"><span class="ic">🔒</span><p><b>엑셀 파일은 밖으로 나가지 않아요.</b> 파일은 지금 쓰는 브라우저 안에서만 읽고 어떤 서버로도 보내지 않아요. 새로고침하면 지워지니까 다음에 볼 때는 다시 올려 주세요.</p></div>
+  <div class="note n-warn"><span class="ic">⚠️</span><p>결과는 1차로 걸러 주는 용도예요. 실제로 적용할지는 공정서 원문을 보고 판단해 주세요.</p></div>
+  <a class="go" href="/mine">내 품목 확인하러 가기 →</a>
+</section>
+
+<section id="search">
+  <h2><span class="num">7</span>따라 해 보기: 검색하기</h2>
+  <p class="lead">특정 성분이나 시험법 소식만 찾고 싶을 때 써요.</p>
+  <div class="card">
+    <p>맨 위 검색창에 단어를 넣으면 소식 제목, 요약, 품목명(영문과 국문), 시험법 이름, 변경대비표, 기관 이름에서 찾아 줘요.</p>
+    <p style="margin-top:12px"><b>이렇게 넣어 보세요:</b> <span class="chip c-blue">Metformin</span> <span class="chip c-blue">잔류용매</span> <span class="chip c-blue">안정성</span> <span class="chip c-blue">PIC/S</span></p>
+    <p style="margin-top:12px">결과가 뜨면 키보드 위아래 화살표로 고르고 Enter를 누르면 열려요.</p>
+  </div>
+  <div class="note n-tip"><span class="ic">💡</span><p>원문 PDF 안의 글자까지 뒤지지는 않아요. 원문에만 있는 낱말은 안 나올 수 있으니 성분 이름처럼 큰 단어로 찾아 보세요.</p></div>
+</section>
+
+<section id="mail">
+  <h2><span class="num">8</span>주간 메일 받기</h2>
+  <p class="lead">사이트에 매번 들어오기 번거롭다면 메일로 받아 보세요.</p>
+  <div class="steps">
+    <div class="step"><h3>주간 메일 화면에서 메일 주소를 등록해요</h3><p>메뉴의 "주간 메일"을 누르고 "메일 주소 등록하기"를 눌러요.</p></div>
+    <div class="step"><h3>확인 메일의 단추를 눌러요</h3><p>등록하면 확인 메일이 와요. 그 안의 단추를 눌러야 구독이 시작돼요. 7일 안에 누르지 않으면 신청이 지워져요. 메일이 안 보이면 스팸함도 봐 주세요.</p></div>
+    <div class="step"><h3>월요일 아침에 받아요</h3><p>새 소식이 있는 주에만 와요. 그만 받고 싶으면 메일 맨 아래에서 언제든 수신을 거부할 수 있어요.</p></div>
+  </div>
+  <div class="note n-tip"><span class="ic">📱</span><p>회사 네트워크에서 신청이 안 되면 휴대폰으로 해 보세요.</p></div>
+  <a class="go" href="/weekly">주간 메일 신청하러 가기 →</a>
+</section>
+
+<section id="faq">
+  <h2><span class="num">9</span>자주 묻는 질문</h2>
+  <p class="lead">궁금한 질문을 눌러 보세요.</p>
+  <details><summary>새 소식은 언제 올라와요?</summary><p>하루 네 번 자동으로 확인해서 보통 반나절 안에 올라와요. 가끔 한두 번 건너뛸 때도 있어요. 유럽약전(EP)과 미국약전(USP)은 공식 소식 메일이 오는 때에 맞춰 올라와요.</p></details>
+  <details><summary>요약은 누가 써요? 믿어도 돼요?</summary><p>AI(Google Gemini)가 원문을 읽고 써요. 원문에 없는 날짜나 숫자, 품목이 요약에 들어가면 자동 검사에서 걸러 내고 제목과 원문 링크만 남겨요. 그래도 AI 요약이라 틀릴 수 있으니 중요한 판단은 꼭 원문으로 해 주세요. 자세한 방법은 <a href="/sources">출처 및 근거</a>에 있어요.</p></details>
+  <details><summary>영국약전(BP)은 왜 "전체 점검"으로만 나와요?</summary><p>영국약전은 어떤 품목이 바뀌었는지 목록을 공개하지 않아요. 그래서 BP를 쓰는 품목은 모두 직접 확인하라고 알려 드리는 거예요.</p></details>
+  <details><summary>공정서 내용 전체를 여기서 읽을 수 있어요?</summary><p>아니요. 공정서 본문은 싣지 않고 짧은 요약과 원문 링크만 제공해요. 본문은 각 공정서 사이트에서 확인해 주세요.</p></details>
+  <details><summary>소식이 잘 들어오고 있는지 어디서 봐요?</summary><p><a href="/status">수집 현황</a>에서 출처마다 마지막으로 확인한 시각과 실패 여부를 볼 수 있어요. 수집이 실패하면 화면 맨 위 띠로도 알려요.</p></details>
+  <details><summary>틀린 내용을 찾았어요</summary><p>화면 맨 아래 "제작자 정보"를 누르면 메일로 알려 주실 수 있어요. 필요한 기능 제안도 환영해요.</p></details>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="/">파마위키로 가기</a> · <a href="/sources">출처 및 근거</a> · <a href="/status">수집 현황</a>
+  </div>
+</footer>
+
+</body>
+</html>

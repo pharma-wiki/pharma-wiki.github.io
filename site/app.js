@@ -152,7 +152,7 @@ const pages={
       <a class="mini" href="/changes">변경대비표 모아보기${img('compare')}</a>
       <a class="lnk" ${TPL}><span class="spine" style="--c:#0b8462;--t:#fff">XLSX</span>품목 양식 내려받기</a>
       <a class="lnk" href="/weekly"><span class="spine" style="--c:#1746d1;--t:#fff">MAIL</span>월요일마다 메일로 받기</a>
-      <a class="lnk" href="/help"><span class="spine" style="--c:#16181d;--t:#fff">HELP</span>처음이신가요? 이용 안내</a></div>
+      <a class="lnk" href="/guide.html"><span class="spine" style="--c:#16181d;--t:#fff">HELP</span>처음이신가요? 이용 안내</a></div>
       <div class="mid"><div class="tabs" role="tablist" aria-label="소식 종류"></div><div class="rail"></div><button type="button" class="nx" aria-label="다음 소식 보기">›</button></div>
     </section>
     <section class="w sec"><div class="sh"><h2>시행일이 정해진 개정</h2><a href="/pharm">시행 달력 보기</a></div>${s.length?`<div class="cards">${s.slice(0,4).map(n=>`<a class="tile" href="${link(n)}" style="--c:${org(n.ph).c}"><span class="in">${spine(n.ph)}<b>${esc(n.title)}</b></span>${art(n)}<span class="ft">${when(n)}</span></a>`).join('')}</div>`:empty('시행 예정인 개정이 없습니다.')}</section>
@@ -258,12 +258,13 @@ const pages={
       ${ST?.summary?.pending?`<p>요약을 기다리는 소식이 ${+ST.summary.pending}건 있습니다. 다음 수집 때 이어서 요약합니다.</p>`:''}${why()}</div>`;
     return '수집 현황';
   },
+  // 이용 안내는 따라 하기 설명서(guide.html)로 옮겼다. 예전 /help 링크는 그리로 보낸다
   help(){
+    location.replace('/guide.html');
+    return '이용 안내';
+  },
+  sources(){
     const row=r=>`<tr>${r.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join('')}</tr>`;
-    const menu=[['홈','시행을 앞둔 개정과 새로 들어온 소식을 한눈에 봅니다.'],['공정서','KP, EP, BP, JP, USP의 개정 공지와 시행일입니다.'],
-      ['품질·GMP','식약처 지침과 ICH, EMA, PIC/S, MHRA의 GMP·품질 소식입니다.'],['DI','데이터 완전성, 전자 기록, AI 활용 소식과 늘 찾아보는 기본 지침입니다.'],
-      ['변경대비표','무엇이 어떻게 바뀌는지 바뀌기 전과 후를 나란히 놓고, QC, QA, DI 부서별로 확인할 일을 적었습니다.'],
-      ['내 품목','품목 엑셀을 올리면 내 품목과 관련된 개정만 골라 줍니다.'],['주간 메일','새 소식을 월요일 아침 메일로 받습니다.']];
     const src=[['KP','식약처 제개정고시, 입법/행정예고','식약처 RSS에서 대한민국약전과 기준 및 시험방법 글을 골라 첨부 문서까지 읽습니다.'],
       ['식약처','공무원지침서, 민원인안내서','식약처 RSS에서 품질, GMP, 데이터 완전성 글을 고릅니다.'],
       ['JP','PMDA 일본약국방 원안 의견모집 현황','공개 PDF 표를 읽어 그달 의견모집에 새로 오른 품목을 모읍니다. 일본어 품목명은 영문 표제로 바꿔 씁니다.'],
@@ -274,9 +275,8 @@ const pages={
       ['EMA','과학 가이드라인, GMP 실사, 의견수렴','공식 RSS에서 GMP와 품질 문서를 고르고 원문 PDF를 읽습니다. 동물약, 임상 문서는 싣지 않습니다.'],
       ['PIC/S','PIC/S 소식','공식 RSS에서 GMP Guide 개정과 권고문을 고릅니다.'],
       ['MHRA','MHRA 실사관 블로그','공식 RSS에서 GMP와 데이터 완전성 글을 고릅니다.']];
-    view.innerHTML=`<div class="w page doc help"><header class="ph"><h1>이용 안내</h1>
-      <p>파마위키는 국내외 공정서와 제약 품질 소식을 한국어 요약으로 한곳에 모은 사이트입니다. QC, QA, DI 담당자가 해외 원문을 일일이 찾아 읽지 않아도 무엇이 바뀌는지, 언제 시행되는지, 무엇을 확인해야 하는지 먼저 알 수 있게 만들었습니다.</p></header>
-      <h2>메뉴</h2><div class="scroll"><table><tbody>${menu.map(([a,b])=>row([a,esc(b)])).join('')}</tbody></table></div>
+    view.innerHTML=`<div class="w page doc help"><header class="ph"><h1>출처 및 근거</h1>
+      <p>파마위키가 소식을 어디서 어떤 방법으로 가져오고, 요약과 대조 결과를 어떻게 만드는지 적었습니다. 사용법은 <a href="/guide.html">이용 안내</a>에서 따라 해 볼 수 있습니다.</p></header>
       <h2>소식을 가져오는 곳</h2>
       <p>정해진 공개 출처만 읽습니다. 하루 네 번 확인하도록 예약해 두어 보통 반나절 안에 올라오며, GitHub 사정으로 가끔 한두 번 건너뛸 수 있습니다. 이미 본 글은 다시 요약하지 않고, 새 글이나 내용이 바뀐 글만 요약합니다.</p>
       <div class="scroll"><table><thead><tr><th>기관</th><th>가져오는 곳과 방법</th></tr></thead><tbody>${src.map(([a,b,c])=>row([spine(a),`<b>${esc(b)}</b><br>${esc(c)}`])).join('')}</tbody></table></div>
@@ -300,7 +300,7 @@ const pages={
       <li>방문 수를 세려고 화면을 열 때 화면 주소와, 그 방문의 첫 화면인지, 오늘 처음 온 것인지만 보냅니다. 쿠키, IP, 브라우저 정보는 남기지 않습니다.</li>
       <li>주간 메일 신청 정보는 <a href="/weekly/privacy">개인정보 안내</a>에 적었습니다.</li></ul>
       <p>틀린 내용이나 필요한 기능은 아래쪽 <b>제작자 정보</b>에서 메일로 알려 주세요.</p></div>`;
-    return '이용 안내';
+    return '출처 및 근거';
   },
   lost(){
     view.innerHTML='<div class="w page"><h1>찾는 화면이 없습니다</h1><p>주소가 바뀌었거나 지워진 소식입니다.</p><p><a class="btn" href="/">홈으로 가기</a></p></div>';
@@ -355,7 +355,7 @@ const parts=()=>here().slice(1).split('/').map(x=>{try{return decodeURIComponent
 function render(){
   clearInterval(timer);
   const [p='',a='']=parts();
-  const t=!p?pages.home():CATS[p]?pages.list(p,a):p==='changes'?pages.changes(a):p==='n'?pages.notice(a):p==='mine'?pages.mine():p==='weekly'?pages.mail(a):p==='status'?pages.status():p==='help'?pages.help():pages.lost();
+  const t=!p?pages.home():CATS[p]?pages.list(p,a):p==='changes'?pages.changes(a):p==='n'?pages.notice(a):p==='mine'?pages.mine():p==='weekly'?pages.mail(a):p==='status'?pages.status():p==='sources'?pages.sources():p==='help'?pages.help():pages.lost();
   document.title=t?`${t} | 파마위키`:'파마위키 | 공정서와 제약 품질 소식';
   const c=N.find(n=>n.id===a)?.cat,on=p==='n'?Object.keys(CATS).find(k=>CATS[k][0]===c)||'n':p;
   $$('#gnb a').forEach(x=>x.getAttribute('href')==='/'+on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
