@@ -117,3 +117,42 @@ def test_mail_revision_without_items_is_full_check():
     n = {"items": []}
     mail.finish(n, mail_entry("USP", "Compendial notice", "USP–NF 2027 Issue 1 becomes official on May 1"))
     assert "USP" in n["all"]
+
+
+def test_kanji_edition_numbers_get_arabic_digits():
+    assert [jn.kanji_number(s) for s in ("十九", "二十", "二十一", "一", "十")] == [19, 20, 21, 1, 10]
+    t = jn.western("第十九改正日本薬局方第一追補の制定等について 第二十改正")
+    assert "第十九改正(第19改正)" in t and "第一追補(第1追補)" in t and "第二十改正(第20改正)" in t
+
+
+def test_japanese_names_survive_validation():
+    from collector import summarize as ai
+    assert ai._flat("プランルカスト カプセル") == ai._flat("プランルカストカプセル") != ""
+    raw = ('{"title":"제19개정 정오표","head":"정오표가 나왔습니다","topic":"books","sum":"제19개정 일본약국방 정오표입니다.",'
+           '"items":[{"name_ko":"プランルカストカプセル","name_en":null,"change":"정량법"}],'
+           '"gen":[{"name":"凝固点測定法","change":"오탈자"}],"chg":[],"todo":{"QC":null,"QA":null,"DI":null},"eff":null}')
+    src = jn.western("第十九改正日本薬局方正誤表\n３．医薬品各条\nプランルカスト\nカプセル 定量法\n2.42 凝固点測定法")
+    out = ai.validate(raw, src)
+    assert out["items"] == [["プランルカストカプセル", "", "정량법"]] and out["gen"] == ["凝固点測定法 (오탈자)"]
+
+
+def test_jp_notice_entries_carry_hint_outside_source():
+    from collector import summarize as ai
+    seen = {}
+
+    class Client:
+        class models:
+            pass
+    _, found = jn.fetch("jp_notice", get=get_for({"0001.html": INDEX, "0262.html": JP20, "0258.html": JP19}))
+    assert all(e["hint"] == jn.HINT for e in found)
+
+    def ask(client, model, prompt, cfg, **kw):
+        seen["prompt"] = prompt
+        raise ai.Unavailable("테스트")
+    old, ai._ask = ai._ask, ask
+    try:
+        with pytest.raises(ai.Unavailable):
+            ai.summarize(found[0], "본문", {"summary_models": ["m"]}, client=Client())
+    finally:
+        ai._ask = old
+    assert seen["prompt"].index("</공지>") < seen["prompt"].index(jn.HINT)

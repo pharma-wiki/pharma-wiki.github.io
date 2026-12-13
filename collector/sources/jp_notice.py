@@ -22,6 +22,11 @@ SECTIONS = {"作成基本方針": "공지", "局方施行通知": "확정", "日
 WHOLE = re.compile(r"(?<!「)第[一-龥]+改正日本薬局方(?:第[一二三四五]追補)?の制定等について")
 ALL = "판 전체나 추보를 새로 정하는 고시라 바뀌는 품목이 많습니다. JP를 적용하는 품목은 원문 별지의 신규, 개정, 삭제 목록과 모두 대조하세요."
 ERA = {"令和": 2018, "平成": 1988}
+# 같은 원문이라도 요약 규칙을 바꾸면 올린다. 해시에 들어가 이 출처의 소식만 다시 요약한다
+REV = 2
+HINT = ("이 공지의 원문은 일본어입니다. items의 name_ko에는 한국어로 옮기지 말고 원문에 적힌 일본어 품목명(의약품각조 표제)을 글자 그대로 씁니다. "
+        "gen의 name도 원문의 일본어 표기 그대로 씁니다. 원문에 품목이 나열되어 있으면 빠뜨리지 않습니다.")
+KANJI_NO = dict(zip("一二三四五六七八九", range(1, 10)))
 KANJI = re.compile(r"[぀-ヿ一-鿿]")
 
 
@@ -110,21 +115,33 @@ def fetch(source_id, get=web.get):
                 "title": r["title"], "short": _short(r["title"], edition), "url": r["url"], "posted": r["posted"],
                 "body": "\n".join(x for x in (r["section"], r["issuer"], r["note"]) if x), "files": [],
                 "all": ALL if r["section"] == "局方施行通知" and WHOLE.search(r["title"]) else None,
-                "hash": hashlib.sha256(f"{r['title']}\n{r['posted']}\n{r['url']}\n{r['note']}".encode()).hexdigest(),
+                "hint": HINT,
+                "hash": hashlib.sha256(f"{REV}\n{r['title']}\n{r['posted']}\n{r['url']}\n{r['note']}".encode()).hexdigest(),
             })
     return total, found
 
 
+def kanji_number(s):
+    """一から九十九まで. 十九 → 19, 二十 → 20, 二十一 → 21."""
+    if "十" not in s:
+        return KANJI_NO.get(s)
+    tens, _, ones = s.partition("十")
+    return (KANJI_NO.get(tens, 1) if tens else 1) * 10 + (KANJI_NO.get(ones, 0) if ones else 0)
+
+
 def western(text):
-    """전각 숫자를 반각으로 바꾸고 令和/平成 연도 옆에 서기 연도를 붙인다. 요약 검사가 서기 날짜를 근거로 찾을 수 있게 한다."""
+    """요약 검사가 원문에서 숫자를 찾을 수 있게 바꾼다. 전각 숫자는 반각으로, 令和/平成 연도 옆에는 서기 연도를,
+    第十九改正, 第一追補 같은 한자 숫자 옆에는 아라비아 숫자를 붙인다(요약은 '제19개정'처럼 쓴다)."""
     text = unicodedata.normalize("NFKC", text)
+    text = re.sub(r"第([一二三四五六七八九十]{1,4})(改正|追補)",
+                  lambda m: f"{m[0]}(第{kanji_number(m[1])}{m[2]})" if kanji_number(m[1]) else m[0], text)
     return re.sub(r"(?<!年\()(令和|平成)\s*(元|\d{1,2})\s*年",  # 이미 2026年(令和8年)처럼 적힌 것은 그대로
                   lambda m: f"{ERA[m[1]] + (1 if m[2] == '元' else int(m[2]))}年({m[1]}{m[2]}年)", text)
 
 
 def source_text(entry, max_chars, get=web.get):
     body, cut = pdf.text(get(entry["url"]), max_chars)
-    text = western(f"{entry['body']}\n\n{body}")
+    text = western(f"{entry['title']}\n{entry['body']}\n\n{body}")
     return text[:max_chars], cut or len(text) > max_chars
 
 

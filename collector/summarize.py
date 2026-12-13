@@ -83,7 +83,8 @@ class Unavailable(Exception):
 
 
 def _flat(s):
-    return re.sub(r"[^0-9a-z가-힣]", "", unicodedata.normalize("NFKC", s).lower())
+    # 가나와 한자도 남긴다. 지우면 일본어 품목명이 빈 글자가 되어 원문에서 찾을 수 없다
+    return re.sub(r"[^0-9a-z가-힣\u3040-\u30ff\u4e00-\u9fff]", "", unicodedata.normalize("NFKC", s).lower())
 
 
 def _numbers(s):
@@ -241,6 +242,7 @@ def summarize(entry, source, cfg, known_dates=(), client=None, down=None):
         f"분야: {entry['cat']}\n출처: {entry['ph']}\n구분: {entry['kind']}\n게시일: {entry['posted']}\n"
         f"시행일(부칙에서 계산한 값): {(known_dates and known_dates[0]) or '확인되지 않음'}\n\n"
         f"<공지>\n제목: {entry['title']}\n\n{source}\n</공지>\n\n위 공지를 작성 규칙에 따라 정리해 주세요."
+        + (f"\n{entry['hint']}" if entry.get("hint") else "")  # 출처가 정한 추가 규칙(공지 밖에 두어 원문의 지시문과 섞이지 않는다)
     )
     # SDK 기본값은 붐빌 때 한 요청에 수십 분을 쓸 수 있어, 두 번만 시도하고 다음 모델로 넘어간다
     client = client or genai.Client(http_options={"retry_options": {"attempts": 2}})
