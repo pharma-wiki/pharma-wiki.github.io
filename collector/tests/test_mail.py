@@ -58,11 +58,21 @@ def test_mail_without_key_or_refused_is_a_failure(monkeypatch):
 
 def test_mail_silence_is_a_failure(monkeypatch):
     monkeypatch.setenv("MAIL_FEED_KEY", "k1")
-    assert mail.fetch("usp_mail", post=post([]), today=mail.dt.date(2027, 2, 10), cfg=CFG) == (0, [])  # 구독 시작 뒤 60일 안
+    usp = [INBOX[3]]  # 2026-12-17에 온 메일 하나
+    assert mail.fetch("usp_mail", post=post(usp), today=mail.dt.date(2027, 2, 15), cfg=CFG)[0] == 1
     with pytest.raises(ValueError, match="USP 소식 메일이 61일째"):
-        mail.fetch("usp_mail", post=post([]), today=mail.dt.date(2027, 2, 11), cfg=CFG)
+        mail.fetch("usp_mail", post=post(usp), today=mail.dt.date(2027, 2, 16), cfg=CFG)
     with pytest.raises(ValueError, match="EDQM 소식 메일이 121일째"):
         mail.fetch("ep_mail", post=post(INBOX[:1]), today=mail.dt.date(2027, 4, 15), cfg=CFG)
+
+
+def test_first_mail_must_come_within_30_days(monkeypatch):
+    # 구독이 접수되지 않았으면 메일이 한 통도 오지 않으니, 평소 경고 기간보다 일찍 알린다
+    monkeypatch.setenv("MAIL_FEED_KEY", "k1")
+    assert mail.fetch("ep_mail", post=post([]), today=mail.dt.date(2027, 1, 11), cfg=CFG) == (0, [])
+    with pytest.raises(ValueError, match="구독한 지 31일이 지나도 EDQM 소식 메일이 한 통도 오지 않았습니다"):
+        mail.fetch("ep_mail", post=post([]), today=mail.dt.date(2027, 1, 12), cfg=CFG)
+    assert mail.fetch("ep_mail", post=post(INBOX[2:3]), today=mail.dt.date(2027, 1, 12), cfg=CFG) == (1, [])  # 공정서 소식이 아니어도 구독은 된 것
 
 
 def test_mail_source_text_and_dates():

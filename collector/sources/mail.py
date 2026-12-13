@@ -1,7 +1,7 @@
 """EP, USP: EDQM과 USP가 pharmawiki.news로 보낸 소식 메일을 메일 프로그램(mailer/Code.gs의 feed_)에서 받아 온다.
 
 두 기관 사이트는 프로그램 접속을 막아 두어 직접 읽지 않는다(우회하지 않는다). 그래서 메일에 적힌 만큼만 알 수 있다.
-메일이 너무 오래 오지 않으면 구독이 끊긴 것일 수 있어 실패로 알린다.
+메일이 너무 오래 오지 않으면 구독이 끊긴 것일 수 있어 실패로 알린다. 구독 뒤 첫 메일은 30일 안에 와야 한다.
 """
 import datetime as dt
 import hashlib
@@ -21,6 +21,7 @@ FEEDS = {
                  "wanted": re.compile(r"Revision\s+Bulletin|Interim\s+Revision|\bIRAs?\b|Errat|Notice\s+of\s+Intent|Compendial\s+Notice|"
                                       r"Pharmacopeial\s+Forum|monograph|USP\s*[–-]?\s*NF|General\s+Chapter|official\s+date", re.I)},
 }
+FIRST = 30  # 구독 뒤 이 날 수 안에 메일이 한 통도 없으면 구독이 접수되지 않은 것으로 본다
 SKIP = re.compile(r"confirm\s+your|verify\s+your|welcome\s+to|thank\s+you\s+for\s+(?:subscribing|signing)", re.I)
 
 
@@ -44,6 +45,9 @@ def fetch(source_id, post=None, today=None, cfg=None):
     mine = [m for m in r["mails"] if _sent_by(m["from"].lower(), feed["from"])]
     days = [_day(m["date"]) for m in mine]
     today = today or dt.datetime.now(KST).date()
+    since = (today - dt.date.fromisoformat(cfg["mail_start"])).days
+    if not days and since > FIRST:
+        raise ValueError(f"구독한 지 {since}일이 지나도 {feed['name']} 소식 메일이 한 통도 오지 않았습니다. 구독이 접수되었는지 확인해 주세요")
     quiet = (today - dt.date.fromisoformat(max(days + [cfg["mail_start"]]))).days
     if quiet > feed["quiet"]:
         raise ValueError(f"{feed['name']} 소식 메일이 {quiet}일째 오지 않았습니다. 구독이 끊겼는지 확인해 주세요")

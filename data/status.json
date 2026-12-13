@@ -56,22 +56,20 @@
       "error": null
     },
     {
-      "id": "usp",
+      "id": "usp_mail",
       "ph": "USP",
       "cat": "공정서",
-      "name": "USP-NF 공지",
-      "url": "https://www.uspnf.com/official-text/revision-bulletins",
-      "mode": "manual",
-      "last_success": "2026-12-10"
+      "name": "USP-NF 소식 메일",
+      "url": "https://www.uspnf.com/notices",
+      "mode": "auto"
     },
     {
-      "id": "ep",
+      "id": "ep_mail",
       "ph": "EP",
       "cat": "공정서",
-      "name": "EDQM 뉴스",
+      "name": "EDQM 소식 메일",
       "url": "https://www.edqm.eu/en/newsroom-pheur",
-      "mode": "manual",
-      "last_success": "2026-12-10"
+      "mode": "auto"
     },
     {
       "id": "bp",
