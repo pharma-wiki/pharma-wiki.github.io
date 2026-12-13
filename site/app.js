@@ -29,6 +29,25 @@ const left=s=>Math.round((day(s)-today)/864e5);
 const stamp=s=>{const d=new Date(s);return s&&!isNaN(d)?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(d):''};
 let N=[],ST=null,items=SAMPLE,file='',hits=[],fail='';
 
+// ── 방문 통계 ───────────────────────────────────────
+// 화면을 열 때 화면 주소, 이번 방문의 첫 화면인지, 이 브라우저에서 오늘 처음인지만 메일 프로그램에 보낸다.
+// 쿠키, IP, 브라우저 정보는 보내지 않는다. 운영자는 주소 뒤에 ?count=off를 붙여 한 번 열면 자기 방문을 빼고 셀 수 있다.
+// 실제 사이트에서만 센다(시험 서버에서 연 화면은 세지 않는다)
+const COUNT='https://script.google.com/macros/s/AKfycbybxT5oJmC2F57moBPL0xsJ2XZY-pgOWWeenUzqs8ReTCjyCaUo5rxviTZaw18tq9E28w/exec';
+const counting=(()=>{try{
+  if(/[?&]count=off\b/.test(location.search))localStorage.setItem('pw-nocount','1');
+  if(/[?&]count=on\b/.test(location.search))localStorage.removeItem('pw-nocount');
+  return location.hostname==='pharma-wiki.github.io'&&!localStorage.getItem('pw-nocount')&&!!navigator.sendBeacon;
+}catch{return false}})();
+function hit(){
+  if(!counting)return;
+  try{
+    const d=new Date().toLocaleDateString('sv',{timeZone:'Asia/Seoul'}),u=localStorage.getItem('pw-day')!==d,v=!sessionStorage.getItem('pw-visit');
+    localStorage.setItem('pw-day',d);sessionStorage.setItem('pw-visit','1');
+    navigator.sendBeacon(COUNT,JSON.stringify({act:'hit',p:location.pathname.slice(0,150),v:v?1:0,u:u?1:0}));
+  }catch{} // 세지 못해도 화면에는 영향이 없다
+}
+
 // ── 조각들 ───────────────────────────────────────────
 const spine=p=>{const o=org(p);return `<span class="spine" style="--c:${o.c};--t:${o.t}" title="${esc(o.n)}">${esc(p)}</span>`};
 const ahead=n=>!!n.eff&&left(n.eff)>0;
@@ -132,7 +151,8 @@ const pages={
       <div class="side"><a class="brief" href="/pharm">${img('blister')}<span><b>시행을 앞둔 개정 ${s.length}건</b>${s[0]?`가장 가까운 시행일 ${fmt(s[0].eff)}`:'시행일이 정해지면 알려 드립니다'}</span></a>
       <a class="mini" href="/changes">변경대비표 모아보기${img('compare')}</a>
       <a class="lnk" ${TPL}><span class="spine" style="--c:#0b8462;--t:#fff">XLSX</span>품목 양식 내려받기</a>
-      <a class="lnk" href="/weekly"><span class="spine" style="--c:#1746d1;--t:#fff">MAIL</span>월요일마다 메일로 받기</a></div>
+      <a class="lnk" href="/weekly"><span class="spine" style="--c:#1746d1;--t:#fff">MAIL</span>월요일마다 메일로 받기</a>
+      <a class="lnk" href="/help"><span class="spine" style="--c:#16181d;--t:#fff">HELP</span>처음이신가요? 이용 안내</a></div>
       <div class="mid"><div class="tabs" role="tablist" aria-label="소식 종류"></div><div class="rail"></div><button type="button" class="nx" aria-label="다음 소식 보기">›</button></div>
     </section>
     <section class="w sec"><div class="sh"><h2>시행일이 정해진 개정</h2><a href="/pharm">시행 달력 보기</a></div>${s.length?`<div class="cards">${s.slice(0,4).map(n=>`<a class="tile" href="${link(n)}" style="--c:${org(n.ph).c}"><span class="in">${spine(n.ph)}<b>${esc(n.title)}</b></span>${art(n)}<span class="ft">${when(n)}</span></a>`).join('')}</div>`:empty('시행 예정인 개정이 없습니다.')}</section>
@@ -227,7 +247,7 @@ const pages={
       <tr><th scope="row">보관 기간</th><td>수신을 거부하면 명단에서 바로 지웁니다. 확인하지 않은 신청은 7일 뒤 지웁니다.</td></tr>
       <tr><th scope="row">보관하는 곳</th><td>파마위키 운영자의 구글 계정에 있는 비공개 문서입니다. Google LLC의 서비스라 국외 서버에 저장될 수 있습니다.</td></tr>
       <tr><th scope="row">열람과 삭제 요청</th><td>파마위키 운영자, pharmawiki.news@gmail.com</td></tr></tbody></table></div>
-      <p class="note">내 품목에 올린 엑셀 파일은 메일과 관계가 없으며, 브라우저 밖으로 나가지 않습니다.</p></section></div>`;
+      <p class="note">내 품목에 올린 엑셀 파일은 메일과 관계가 없으며, 브라우저 밖으로 나가지 않습니다. 사이트 방문 수는 화면 주소만 세며 개인 정보는 남기지 않습니다.</p></section></div>`;
     if(to==='privacy')requestAnimationFrame(()=>$('#privacy')?.scrollIntoView());
     return '주간 메일 받기';
   },
@@ -237,6 +257,50 @@ const pages={
       <div class="scroll"><table class="stt"><thead><tr><th>기관</th><th>출처</th><th>분야</th><th>방식</th><th>마지막 확인</th><th>상태</th></tr></thead><tbody>${(ST?.sources||[]).map(s=>`<tr><td>${spine(s.ph)}</td><td><a href="${safe(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></td><td>${esc(s.cat||'')}</td><td>${s.mode==='auto'?'하루 네 번 자동':'손으로 정리'}</td><td>${s.mode==='auto'?stamp(s.last_success)||'아직 없음':fmt(s.last_success)}</td><td>${state(s)}</td></tr>`).join('')}</tbody></table></div>
       ${ST?.summary?.pending?`<p>요약을 기다리는 소식이 ${+ST.summary.pending}건 있습니다. 다음 수집 때 이어서 요약합니다.</p>`:''}</div>`;
     return '수집 현황';
+  },
+  help(){
+    const row=r=>`<tr>${r.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join('')}</tr>`;
+    const menu=[['홈','시행을 앞둔 개정과 새로 들어온 소식을 한눈에 봅니다.'],['공정서','KP, EP, BP, JP, USP의 개정 공지와 시행일입니다.'],
+      ['품질·GMP','식약처 지침과 ICH, EMA, PIC/S, MHRA의 GMP·품질 소식입니다.'],['DI','데이터 완전성, 전자 기록, AI 활용 소식과 늘 찾아보는 기본 지침입니다.'],
+      ['변경대비표','무엇이 어떻게 바뀌는지 바뀌기 전과 후를 나란히 놓고, QC, QA, DI 부서별로 확인할 일을 적었습니다.'],
+      ['내 품목','품목 엑셀을 올리면 내 품목과 관련된 개정만 골라 줍니다.'],['주간 메일','새 소식을 월요일 아침 메일로 받습니다.']];
+    const src=[['KP','식약처 제개정고시, 입법/행정예고','식약처 RSS에서 대한민국약전과 기준 및 시험방법 글을 골라 첨부 문서까지 읽습니다.'],
+      ['식약처','공무원지침서, 민원인안내서','식약처 RSS에서 품질, GMP, 데이터 완전성 글을 고릅니다.'],
+      ['JP','PMDA 일본약국방 원안 의견모집 현황','공개 PDF 표를 읽어 그달 의견모집에 새로 오른 품목을 모읍니다. 일본어 품목명은 영문 표제로 바꿔 씁니다.'],
+      ['EP','EDQM 공식 소식 메일','EDQM 사이트가 프로그램 접속을 막아 두어, 파마위키 계정으로 구독한 공식 메일을 읽습니다. 메일이 오는 때에 맞춰 올라옵니다.'],
+      ['USP','USP 공식 소식 메일','EP와 같은 방법입니다.'],
+      ['BP','영국약전 연간 신판 공지','개정 품목 목록이 공개되지 않아, 신판이 나올 때 손으로 정리합니다.'],
+      ['ICH','ICH 뉴스','공식 RSS에서 품질(Q) 가이드라인과 총회 결과를 고릅니다. 임상, 비임상 소식은 싣지 않습니다.'],
+      ['EMA','과학 가이드라인, GMP 실사, 의견수렴','공식 RSS에서 GMP와 품질 문서를 고르고 원문 PDF를 읽습니다. 동물약, 임상 문서는 싣지 않습니다.'],
+      ['PIC/S','PIC/S 소식','공식 RSS에서 GMP Guide 개정과 권고문을 고릅니다.'],
+      ['MHRA','MHRA 실사관 블로그','공식 RSS에서 GMP와 데이터 완전성 글을 고릅니다.']];
+    view.innerHTML=`<div class="w page doc help"><header class="ph"><h1>이용 안내</h1>
+      <p>파마위키는 국내외 공정서와 제약 품질 소식을 한국어 요약으로 한곳에 모은 사이트입니다. QC, QA, DI 담당자가 해외 원문을 일일이 찾아 읽지 않아도 무엇이 바뀌는지, 언제 시행되는지, 무엇을 확인해야 하는지 먼저 알 수 있게 만들었습니다.</p></header>
+      <h2>메뉴</h2><div class="scroll"><table><tbody>${menu.map(([a,b])=>row([a,esc(b)])).join('')}</tbody></table></div>
+      <h2>소식을 가져오는 곳</h2>
+      <p>정해진 공개 출처만 읽습니다. 하루 네 번 확인하도록 예약해 두어 보통 반나절 안에 올라오며, GitHub 사정으로 가끔 한두 번 건너뛸 수 있습니다. 이미 본 글은 다시 요약하지 않고, 새 글이나 내용이 바뀐 글만 요약합니다.</p>
+      <div class="scroll"><table><thead><tr><th>기관</th><th>가져오는 곳과 방법</th></tr></thead><tbody>${src.map(([a,b,c])=>row([spine(a),`<b>${esc(b)}</b><br>${esc(c)}`])).join('')}</tbody></table></div>
+      <p>출처마다 마지막으로 확인한 시각과 실패 여부는 <a href="/status">수집 현황</a>에서 볼 수 있습니다. 수집이 실패하면 화면 위쪽에도 알림이 뜹니다.</p>
+      <h2>요약을 만드는 방법</h2><ul>
+      <li>AI(Google Gemini)가 원문을 읽고 한국어 요약, 변경대비표, 부서별 할 일을 씁니다.</li>
+      <li>요약에 원문에 없는 날짜, 수치, 품목이 들어가면 자동 검사에서 버리고 제목과 원문 링크만 싣습니다.</li>
+      <li>품목명은 원문 표기를 그대로 둡니다. 내 품목 대조의 정확도가 여기에 달려 있기 때문입니다.</li>
+      <li>공정서 본문은 싣지 않습니다. <b>AI 요약이며 판단은 원문 기준</b>입니다. 각 소식의 원문 링크로 꼭 확인해 주세요.</li></ul>
+      <h2>검색창</h2><ul>
+      <li>소식 제목, 요약, 품목명(영문과 국문), 시험법과 일반시험법, 변경대비표 항목, 기관 이름에서 찾습니다.</li>
+      <li>예: <b>Metformin</b>, <b>잔류용매</b>, <b>안정성</b>, <b>PIC/S</b></li>
+      <li>원문 PDF 전체를 뒤지지는 않습니다. 원문에만 있는 낱말은 찾지 못할 수 있습니다.</li>
+      <li>결과는 위아래 화살표로 고르고 Enter로 엽니다.</li></ul>
+      <h2>내 품목 대조</h2><ul>
+      <li><a ${TPL}>품목 양식</a>을 내려받아 품목명(영문, 국문)을 채워 <a href="/mine">내 품목</a>에 올립니다.</li>
+      <li>이름이 같은 품목, 같은 성분의 다른 제형, 품목 목록이 공개되지 않아 전체 점검이 필요한 개정으로 나눠 보여 줍니다.</li>
+      <li>올린 파일은 이 브라우저 안에서만 읽고 어떤 서버로도 보내지 않습니다.</li></ul>
+      <h2>주간 메일</h2><p>새 소식이 있는 주 월요일 아침에 요약을 보내 드립니다. <a href="/weekly">주간 메일</a>에서 신청하고, 메일 아래쪽에서 언제든 수신을 거부할 수 있습니다.</p>
+      <h2>방문 통계와 개인정보</h2><ul>
+      <li>방문 수를 세려고 화면을 열 때 화면 주소와, 그 방문의 첫 화면인지, 오늘 처음 온 것인지만 보냅니다. 쿠키, IP, 브라우저 정보는 남기지 않습니다.</li>
+      <li>주간 메일 신청 정보는 <a href="/weekly/privacy">개인정보 안내</a>에 적었습니다.</li></ul>
+      <p>틀린 내용이나 필요한 기능은 아래쪽 <b>제작자 정보</b>에서 메일로 알려 주세요.</p></div>`;
+    return '이용 안내';
   },
   lost(){
     view.innerHTML='<div class="w page"><h1>찾는 화면이 없습니다</h1><p>주소가 바뀌었거나 지워진 소식입니다.</p><p><a class="btn" href="/">홈으로 가기</a></p></div>';
@@ -272,7 +336,7 @@ const parts=()=>here().slice(1).split('/').map(x=>{try{return decodeURIComponent
 function render(){
   clearInterval(timer);
   const [p='',a='']=parts();
-  const t=!p?pages.home():CATS[p]?pages.list(p,a):p==='changes'?pages.changes(a):p==='n'?pages.notice(a):p==='mine'?pages.mine():p==='weekly'?pages.mail(a):p==='status'?pages.status():pages.lost();
+  const t=!p?pages.home():CATS[p]?pages.list(p,a):p==='changes'?pages.changes(a):p==='n'?pages.notice(a):p==='mine'?pages.mine():p==='weekly'?pages.mail(a):p==='status'?pages.status():p==='help'?pages.help():pages.lost();
   document.title=t?`${t} | 파마위키`:'파마위키 | 공정서와 제약 품질 소식';
   const c=N.find(n=>n.id===a)?.cat,on=p==='n'?Object.keys(CATS).find(k=>CATS[k][0]===c)||'n':p;
   $$('#gnb a').forEach(x=>x.getAttribute('href')==='/'+on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
@@ -283,6 +347,7 @@ function go(){
   const [p]=parts(),same=p===last&&(p==='changes'||!!CATS[p]),y=viaLink?(same?scrollY:0):pos.get(here())||0;
   viaLink=false;last=p;
   const work=()=>{render();scrollTo({top:y,behavior:'instant'})};
+  hit();
   // 빠르게 연달아 넘기면 앞의 전환 효과가 취소되는데, 그건 오류가 아니다
   if(document.startViewTransition&&!still&&!same)document.startViewTransition(work).ready.catch(()=>{});else work();
 }
@@ -365,5 +430,6 @@ const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new
   hits=matchItems(items,N);strip();last=parts()[0];
   if(fail)view.innerHTML=`<div class="w page"><h1>소식을 불러오지 못했습니다</h1><p>잠시 뒤 새로고침해 주세요.</p></div>`;
   else render();
+  hit();
 })();
 }

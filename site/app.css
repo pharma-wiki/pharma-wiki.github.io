@@ -232,6 +232,16 @@ img{transition:transform .4s}
 .idx time{font-size:13px;color:#5b616e}
 .doc h2{margin:36px 0 12px}
 .doc h3{font-size:18px;font-weight:800;margin:28px 0 10px}
+.help h2{font-size:22px;font-weight:800}
+.help{word-break:keep-all}
+.help td b{font-weight:700}
+.help>p,.help ul{max-width:46em;color:#30343c}
+.help ul{list-style:disc;padding-left:20px}
+.help li{margin-top:6px}
+.help .scroll+p,.help ul+p{margin-top:14px}
+.help a{text-decoration:underline}
+.help td .spine,.help th .spine{vertical-align:middle}
+.help th[scope=row]{white-space:nowrap;color:#16181d;border-bottom:1px solid #e3e6ee;font-size:15px}
 .doc .about h2,.doc .about h3{margin:0}
 .ctable{margin-top:18px}
 .ctable section{padding:20px 0;border-top:1px solid #dfe3ea}

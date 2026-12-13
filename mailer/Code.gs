@@ -5,7 +5,8 @@
    구글이 만들어 주는 화면은 구글 계정을 여러 개 로그인한 브라우저에서 열리지 않아 쓰지 않는다.
    setup, sample, daily는 본인이나 예약 실행인지 먼저 확인한다.
    EDQM과 USP가 이 계정으로 보낸 소식 메일을 사이트 수집기에 넘기는 일도 한다(feed_).
-   그 열쇠는 이 계정의 스크립트 속성 FEED_KEY와 저장소 Secrets의 MAIL_FEED_KEY에만 둔다. */
+   그 열쇠는 이 계정의 스크립트 속성 FEED_KEY와 저장소 Secrets의 MAIL_FEED_KEY에만 둔다.
+   사이트 방문 수도 센다(hit_). 화면 주소와 첫 화면 여부만 받고, 매일 아침 '일별 방문' 탭에 정리한다. */
 
 const SITE = 'https://pharma-wiki.github.io/';
 const CONTACT = 'pharmawiki.news@gmail.com';
@@ -61,6 +62,7 @@ function sample() {
 // 월요일에 실패하면 같은 주 다음 날 다시 만든다.
 function daily(e) {
   if (!byTrigger_(e)) ownerOnly_();
+  try { tally_(); } catch (x) { log_('방문 수 정리 실패: ' + x.message); } // 방문 정리가 실패해도 메일은 보낸다
   try {
     cleanup_();
     let is = issue_();
@@ -136,7 +138,7 @@ function doPost(e) {
   let q = null;
   try { q = JSON.parse(e.postData.contents); } catch (x) { /* 아래에서 거절한다 */ }
   const r = !q ? { ok: false, msg: '요청이 올바르지 않습니다.' } : q.act === 'subscribe' ? subscribe_(q.mail, q.agree)
-    : q.act === 'feed' ? feed_(q.key) : finish_(q.act, q.key);
+    : q.act === 'feed' ? feed_(q.key) : q.act === 'hit' ? hit_(q) : finish_(q.act, q.key);
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -267,6 +269,50 @@ function links_(html) {
     if (!seen[url]) { seen[url] = 1; out.push({ text: text.slice(0, 200), url }); }
   });
   return out.slice(0, 60);
+}
+
+// ── 방문 통계 ────────────────────────────────────────────
+// 사이트가 화면을 열 때 화면 주소, 이번 방문의 첫 화면인지, 그 브라우저에서 오늘 처음인지만 보낸다.
+// 쿠키, IP, 브라우저 정보는 받지 않는다. 날마다 아침에 전날 기록을 '일별 방문' 탭에 합치고 원래 기록은 지운다.
+const HIT_MAX = 300;       // 1분에 받는 방문 기록 상한. 장난으로 시트가 넘치지 않게 한다
+const RAW = '방문 기록', DAILY = '일별 방문';
+const RAW_HEAD = ['일시', '화면', '방문 시작', '오늘 첫 방문'], DAILY_HEAD = ['날짜', '방문자', '방문', '페이지 보기', '많이 본 화면'];
+
+function hit_(q) {
+  const p = String(q.p || '');
+  if (!/^\/[A-Za-z0-9_\-\/%.]{0,150}$/.test(p)) return { ok: false };
+  const c = CacheService.getScriptCache(), k = 'hit' + Math.floor(Date.now() / 60000), n = +(c.get(k) || 0);
+  if (n >= HIT_MAX) return { ok: false };
+  c.put(k, String(n + 1), 120);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok: false };
+  try { book_(RAW, RAW_HEAD).appendRow([new Date(), p, q.v === 1 ? 1 : 0, q.u === 1 ? 1 : 0]); } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+function tally_() {
+  const raw = book_(RAW, RAW_HEAD), v = raw.getDataRange().getValues().slice(1), today = day_(new Date());
+  let k = v.findIndex(r => day_(r[0]) >= today);
+  if (k < 0) k = v.length;
+  if (!k) return;
+  const by = {}, name = x => { try { return decodeURIComponent(x); } catch (e) { return x; } };
+  v.slice(0, k).forEach(r => {
+    const o = by[day_(r[0])] ??= { u: 0, v: 0, n: 0, p: {} };
+    o.u += +r[3] || 0; o.v += +r[2] || 0; o.n++; o.p[r[1]] = (o.p[r[1]] || 0) + 1;
+  });
+  const out = book_(DAILY, DAILY_HEAD);
+  Object.keys(by).sort().forEach(d => {
+    const o = by[d], top = Object.entries(o.p).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([x, n]) => `${name(x)} ${n}`).join(', ');
+    out.appendRow([d, o.u, o.v, o.n, top]);
+  });
+  raw.deleteRows(2, k);
+}
+
+function book_(name, head) {
+  const ss = SpreadsheetApp.openById(props_().getProperty('SHEET'));
+  let s = ss.getSheetByName(name);
+  if (!s) { s = ss.insertSheet(name); s.appendRow(head); s.setFrozenRows(1); }
+  return s;
 }
 
 function props_() { return PropertiesService.getScriptProperties(); }

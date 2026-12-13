@@ -15,7 +15,7 @@ function world({ at = '2026-12-12T15:00:00+09:00', quota = 100 } = {}) {
   const sheet = () => {
     const v = [], me = {
       v, setName: n => { for (const [k, s] of w.sheets) if (s === me) w.sheets.delete(k); w.sheets.set(n, me); }, setFrozenRows() {}, appendRow: r => void v.push([...r]), getLastRow: () => v.length,
-      getDataRange: () => ({ getValues: () => v.map(r => [...r]) }), deleteRow: i => void v.splice(i - 1, 1),
+      getDataRange: () => ({ getValues: () => v.map(r => [...r]) }), deleteRow: i => void v.splice(i - 1, 1), deleteRows: (i, n) => void v.splice(i - 1, n),
       getRange: (r, c, h = 1, k = 1) => ({
         getValues: () => v.slice(r - 1, r - 1 + h).map(x => x.slice(c - 1, c - 1 + k)),
         setValues: a => a.forEach((x, i) => { v[r - 1 + i] ??= []; x.forEach((y, j) => { v[r - 1 + i][c - 1 + j] = y; }); }),
@@ -28,6 +28,7 @@ function world({ at = '2026-12-12T15:00:00+09:00', quota = 100 } = {}) {
     console: { log() {}, error() {} }, Date: D,
     SpreadsheetApp: { create: () => { w.sheets.set('시트1', sheet()); return ss; }, openById: () => ss, flush() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => w.props.get(k) ?? null, setProperty: (k, v) => void w.props.set(k, v) }) },
+    CacheService: { getScriptCache: () => { const c = w.cache ??= new Map(); return { get: k => c.get(k) ?? null, put: (k, x) => void c.set(k, x) }; } },
     LockService: { getScriptLock: () => ({ waitLock() {}, tryLock: () => true, releaseLock() {} }) },
     MailApp: { getRemainingDailyQuota: () => w.quota, sendEmail: m => { if (w.failTo.has(m.to)) throw new Error('Invalid email: ' + m.to); if (w.quota < 1) throw new Error('한도 초과'); w.quota--; w.mails.push(m); w.onMail?.(m); } },
     ScriptApp: { getProjectTriggers: () => [...w.triggers], deleteTrigger: t => { w.triggers = w.triggers.filter(x => x !== t); },
@@ -191,4 +192,28 @@ test('수집기에는 열쇠가 맞을 때만 EDQM과 USP 메일을 넘기고, �
   assert.deepEqual(usp.links, [{ text: 'Metformin Tablets', url: 'https://www.uspnf.com/rb' }]);
   assert.ok(!JSON.stringify(r).includes('SECRET') && !JSON.stringify(r).includes('pharmawiki.news'));
   assert.equal(ep.date, '2026-12-10T09:00:00.000Z'); assert.equal(ep.subject, 'EDQM Newsletter December 2026');
+});
+
+test('방문 기록은 화면 주소와 첫 화면 여부만 받고, 다음 날 아침 일별로 정리한다', () => {
+  const w = world({ at: '2026-12-13T10:00:00+09:00' });
+  assert.ok(w.post({ act: 'hit', p: '/gmp', v: 1, u: 1 }).ok);
+  assert.ok(w.post({ act: 'hit', p: '/n/ema_x', v: 0, u: 0 }).ok);
+  w.now = Date.parse('2026-12-13T23:00:00+09:00'); assert.ok(w.post({ act: 'hit', p: '/gmp', v: 1, u: 0 }).ok);
+  for (const p of ['https://evil.kr/', '/<script>', '', 'gmp', '/' + 'a'.repeat(200)]) assert.equal(w.post({ act: 'hit', p, v: 1 }).ok, false, p);
+  const raw = w.sheets.get('방문 기록').v;
+  assert.deepEqual(raw[0], ['일시', '화면', '방문 시작', '오늘 첫 방문']);
+  assert.equal(raw.length, 4); assert.deepEqual(raw[1].slice(1), ['/gmp', 1, 1]);
+  assert.ok(raw.every(r => r.length === 4), '화면 주소와 표시 두 개 말고는 남기지 않는다');
+  w.now = Date.parse('2026-12-14T00:30:00+09:00'); w.post({ act: 'hit', p: '/', v: 1, u: 1 });
+  w.to('2026-12-14');
+  assert.deepEqual(w.sheets.get('일별 방문').v, [['날짜', '방문자', '방문', '페이지 보기', '많이 본 화면'], ['2026-12-13', 1, 2, 3, '/gmp 2, /n/ema_x 1']]);
+  assert.equal(w.sheets.get('방문 기록').v.length, 2, '오늘 기록은 남긴다');
+  w.to('2026-12-14'); assert.equal(w.sheets.get('일별 방문').v.length, 2, '두 번 돌아도 겹치지 않는다');
+});
+
+test('1분에 300건이 넘는 방문 기록은 버린다', () => {
+  const w = world();
+  for (let i = 0; i < 305; i++) w.post({ act: 'hit', p: '/' });
+  assert.equal(w.sheets.get('방문 기록').v.length, 301);
+  w.now += 60000; assert.ok(w.post({ act: 'hit', p: '/' }).ok, '다음 1분에는 다시 받는다');
 });
