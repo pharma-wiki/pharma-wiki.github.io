@@ -22,6 +22,14 @@ FEEDS = {
                                       r"Pharmacopeial\s+Forum|monograph|USP\s*[–-]?\s*NF|General\s+Chapter|official\s+date", re.I)},
 }
 FIRST = 30  # 구독 뒤 이 날 수 안에 메일이 한 통도 없으면 구독이 접수되지 않은 것으로 본다
+# 새 판이나 개정을 알리는 메일. 이런 메일에 품목 목록이 없으면 내 품목 대조에서 조용히 빠지지 않게 전체 점검으로 표시한다
+REVISION = {
+    "EP": re.compile(r"\bIssue\s*1\d\.\d|Supplement\s*1\d\.\d|Ph\.?\s*Eur\.?\s*1\d(?:\.\d)?\b|\b1\dth\s+Edition|new\s+edition|"
+                     r"implementation\s+date|(?:revised|new)\s+(?:texts?|monographs?)", re.I),
+    "USP": re.compile(r"USP\s*[–-]?\s*NF\s*20\d\d|\bIssue\s*[1-3]\b|Revision\s+Bulletin|Interim\s+Revision|\bIRAs?\b|Errat|"
+                      r"official\s+date|becomes?\s+official", re.I),
+}
+ALL = "메일에 바뀌는 품목 목록이 없습니다. {ph}를 적용하는 품목은 원문의 개정 목록과 모두 대조하세요."
 SKIP = re.compile(r"confirm\s+your|verify\s+your|welcome\s+to|thank\s+you\s+for\s+(?:subscribing|signing)", re.I)
 
 
@@ -73,3 +81,11 @@ def source_text(entry, max_chars, get=None):
 
 def dates(entry, text):
     return None, False, entry["posted"]
+
+
+def finish(n, entry, translate=None):
+    """요약에 품목이 하나도 없는 개정 소식은 전체 점검으로 둔다. 요약이 실패해도(품목이 비어도) 같다."""
+    if not n["items"] and REVISION[entry["ph"]].search(f"{entry['title']}\n{entry['body']}"):
+        n["all"] = ALL.format(ph=entry["ph"])
+    else:
+        n.pop("all", None)

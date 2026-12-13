@@ -173,6 +173,7 @@ def validate(raw, source, known_dates=()):
         mon = f"(?:{calendar.month_name[m]}|{calendar.month_abbr[m]})\\.?"
         day = rf"0?{dd}(?:st|nd|rd|th)?"
         forms = (rf"{y}\s*[년.\-]\s*0?{m}\s*[월.\-]\s*0?{dd}(?!\d)",  # 2027년 4월 1일, 2027-04-01
+                 rf"{y}\s*年\s*(?:\([^)]*\))?\s*0?{m}\s*月\s*0?{dd}\s*日",  # 2027年(令和9年)4月1日 (jp_notice.western이 서기 연도를 붙인다)
                  rf"(?<!\d){day}\s+{mon},?\s+{y}",                         # 1 April 2027
                  rf"{mon}\s+{day},?\s+{y}")                                  # April 1, 2027
         if not any(re.search(f, unicodedata.normalize("NFKC", source), re.I) for f in forms):

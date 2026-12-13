@@ -98,6 +98,17 @@
       "error": null
     },
     {
+      "id": "jp_notice",
+      "ph": "JP",
+      "cat": "공정서",
+      "name": "PMDA 일본약국방 시행통지, 정오표",
+      "url": "https://www.pmda.go.jp/rs-std-jp/standards-development/jp/0001.html",
+      "mode": "auto",
+      "last_attempt": null,
+      "last_success": null,
+      "error": null
+    },
+    {
       "id": "ich",
       "ph": "ICH",
       "cat": "품질·GMP",
