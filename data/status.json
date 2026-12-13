@@ -103,8 +103,23 @@
       "cat": "품질·GMP",
       "name": "ICH 뉴스",
       "url": "https://ich.org/news-events/news/",
-      "mode": "manual",
-      "last_success": "2026-12-11"
+      "mode": "auto"
+    },
+    {
+      "id": "ema",
+      "ph": "EMA",
+      "cat": "품질·GMP",
+      "name": "EMA 품질 가이드라인·GMP",
+      "url": "https://www.ema.europa.eu/en/news-events/whats-new",
+      "mode": "auto"
+    },
+    {
+      "id": "pics",
+      "ph": "PIC/S",
+      "cat": "품질·GMP",
+      "name": "PIC/S 소식",
+      "url": "https://picscheme.org/en/news",
+      "mode": "auto"
     }
   ],
   "summary": {

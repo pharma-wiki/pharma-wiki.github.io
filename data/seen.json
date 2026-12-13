@@ -118,5 +118,12 @@
     "state": "done",
     "tries": 1,
     "ver": 2
+  },
+  "ich_ich-publishes-new-q1-guideline-on-stability-testing-of-medicines": {
+    "hash": "c54db4242cef5b6c10ca437a3cafb1fd0fabf59ca5b3e435f9a2f987a11021ee",
+    "state": "done",
+    "tries": 0,
+    "ver": 2,
+    "note": "손으로 넣은 ichq1과 같은 글"
   }
 }
