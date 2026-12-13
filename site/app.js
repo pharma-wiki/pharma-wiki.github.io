@@ -255,7 +255,7 @@ const pages={
     const state=s=>s.mode!=='auto'?'자동 수집 준비 중':s.error?`<b class="bad">실패</b> ${esc(s.error)}`:!s.last_attempt?'첫 수집 전':stale(s)?'<b class="bad">중단 의심</b>':'정상';
     view.innerHTML=`<div class="w page"><header class="ph"><h1>수집 현황</h1><p>출처마다 마지막으로 확인한 시각과 실패 여부를 그대로 보여 드립니다.</p></header>${warnings().map(m=>`<p class="err">${esc(m)}</p>`).join('')}
       <div class="scroll"><table class="stt"><thead><tr><th>기관</th><th>출처</th><th>분야</th><th>방식</th><th>마지막 확인</th><th>상태</th></tr></thead><tbody>${(ST?.sources||[]).map(s=>`<tr><td>${spine(s.ph)}</td><td><a href="${safe(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></td><td>${esc(s.cat||'')}</td><td>${s.mode==='auto'?'하루 네 번 자동':'손으로 정리'}</td><td>${s.mode==='auto'?stamp(s.last_success)||'아직 없음':fmt(s.last_success)}</td><td>${state(s)}</td></tr>`).join('')}</tbody></table></div>
-      ${ST?.summary?.pending?`<p>요약을 기다리는 소식이 ${+ST.summary.pending}건 있습니다. 다음 수집 때 이어서 요약합니다.</p>`:''}</div>`;
+      ${ST?.summary?.pending?`<p>요약을 기다리는 소식이 ${+ST.summary.pending}건 있습니다. 다음 수집 때 이어서 요약합니다.</p>`:''}${why()}</div>`;
     return '수집 현황';
   },
   help(){
@@ -307,6 +307,25 @@ const pages={
     return '찾는 화면이 없습니다';
   }
 };
+
+// 수집 현황 아래에 붙이는 '출처를 고른 이유'. 출처를 더하거나 빼면 여기도 고친다
+const WHY=[
+  ['식약처','KP','제개정고시, 행정예고','대한민국약전은 식약처 고시로 개정되므로 법적 효력이 생기는 원 출처입니다. 행정예고 단계에서 미리 알 수 있고 신구 대비표가 붙어 있습니다.'],
+  ['식약처','식약처','공무원지침서, 민원인안내서','국내 GMP 실사와 허가 심사에서 실제로 쓰는 해석 기준입니다.'],
+  ['일본 PMDA','JP','일본약국방 원안 의견모집 현황','일본약국방 원안은 PMDA가 만들고 후생노동성이 고시합니다. 의견모집 단계 목록이라 확정 전에 바뀔 품목을 미리 알 수 있습니다.'],
+  ['EDQM','EP','공식 소식 메일','유럽약전을 발행하는 곳입니다. 새 판 발행과 시행일, Pharmeuropa(의견수렴), CEP 소식이 여기서 나옵니다.'],
+  ['USP','USP','공식 소식 메일','USP-NF를 발행하는 곳입니다. Revision Bulletin, IRA, 개정 예고(Notice of Intent) 같은 공식 개정 공지가 여기서 나옵니다.'],
+  ['영국약전위원회','BP','연간 신판 공지','영국약전은 매년 8월에 새 판이 나와 다음 해 1월 시행됩니다. 개정 품목 목록이 공개되지 않아 신판 때 전체 점검을 알립니다.'],
+  ['ICH','ICH','ICH 뉴스','국제 가이드라인의 원 발행처입니다. 식약처가 2016년 ICH 정회원이 되어 ICH 가이드라인(특히 품질 Q 시리즈)이 국내 규정에 반영됩니다.'],
+  ['유럽의약품청','EMA','과학 가이드라인, GMP 실사, 의견수렴','EU GMP 가이드와 부속서(Annex) 개정을 내는 곳입니다. 부속서는 PIC/S와 함께 개정되고, ICH 가이드라인의 EU 시행일도 여기서 나옵니다.'],
+  ['PIC/S','PIC/S','PIC/S 소식','식약처가 2014년에 가입한 GMP 실사 국제기구입니다. 국내 GMP 기준이 PIC/S GMP 가이드와 같은 수준으로 운영되므로 가이드 개정이 국내 기준 변화의 예고가 됩니다.'],
+  ['영국 MHRA','MHRA','실사관 블로그','실사관이 직접 쓰는 지적 사례와 기대 수준입니다. 널리 쓰이는 GxP 데이터 완전성 지침을 낸 곳이라 DI 분야의 기준점입니다.']];
+const why=()=>`<section class="sec doc help"><h2>출처를 고른 이유</h2>
+  <p>품질 업무에 실제로 영향을 주는 기준을 만드는 곳의 공식 자료만 고릅니다. 다른 곳이 옮겨 적은 뉴스가 아니라 원래 발행처에서 바로 가져옵니다.</p>
+  <ul><li><b>원 발행처</b>: 그 기준을 직접 만들거나 고치는 기관</li><li><b>국내 업무에 영향</b>: 식약처 규정에 반영되거나 수출과 원료 품질에 쓰이는 기준</li>
+  <li><b>공개 자료</b>: 유료 구독 본문이나 로그인이 필요한 자료는 쓰지 않음</li><li><b>미리 알 수 있음</b>: 확정 공지뿐 아니라 의견수렴과 예고 단계부터 받아 대비할 시간을 벌 수 있는 곳</li></ul>
+  <div class="scroll"><table><thead><tr><th>기관</th><th>가져오는 것과 고른 이유</th></tr></thead><tbody>${WHY.map(([o,p,f,r])=>`<tr><th scope="row">${spine(p)}</th><td><b>${esc(o)} · ${esc(f)}</b><br>${esc(r)}</td></tr>`).join('')}</tbody></table></div>
+  <p>FDA 지적 사례와 지침은 앞으로 넣을 예정입니다. 지금은 DI 메뉴에 FDA와 WHO의 데이터 완전성 기본 지침을 함께 걸어 두었습니다.</p></section>`;
 
 // ── 수집 실패 알림 ────────────────────────────────────
 // 실패 기록이 없어도 이틀 넘게 성공하지 못했으면 수집이 멈춘 것으로 본다
