@@ -414,8 +414,8 @@ const showVer=V=>{
   if(!Array.isArray(V)||!V.length){$('#mkV').textContent='확인하지 못함';return}
   const [c,...old]=V;
   $('#mkV').textContent=`${c.v} (${vdate(c.date)})`;
-  $('#ftVer').textContent=`버전 ${c.v} · ${vdate(c.date)} 업데이트`;$('#ftVer').hidden=false;
-  $('#mkVer').innerHTML=`<h3>이번 업데이트</h3>${vlist(c)}${old.length?`<details><summary>지난 업데이트 ${old.length}건</summary>${old.map(v=>`<h4>${esc(v.v)} <span>${vdate(v.date)}</span></h4>${vlist(v)}`).join('')}</details>`:''}`;
+  $('#ftVer').textContent=`버전 ${c.v} · ${vdate(c.date)}`;$('#ftVer').hidden=false;
+  $('#mkVer').innerHTML=`<h3>${old.length?'이번 업데이트':'처음 공개한 기능'}</h3>${vlist(c)}${old.length?`<details><summary>지난 업데이트 ${old.length}건</summary>${old.map(v=>`<h4>${esc(v.v)} <span>${vdate(v.date)}</span></h4>${vlist(v)}`).join('')}</details>`:''}`;
   $('#mkVer').hidden=false;
 };
 $('#mkCopy').onclick=async e=>{try{await navigator.clipboard.writeText(mail);e.target.textContent='복사했습니다'}catch{e.target.textContent='위 주소를 직접 복사해 주세요'}};
