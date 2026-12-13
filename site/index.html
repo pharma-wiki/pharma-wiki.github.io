@@ -33,7 +33,7 @@
 <main id="view" tabindex="-1"><p class="w loading">소식을 불러오고 있습니다.</p></main>
 <noscript><p class="w">이 사이트를 보려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
 <footer><div class="w">
-  <div><p>요약과 변경대비표는 AI 요약이며 판단은 원문 기준입니다. 공정서 본문은 싣지 않고 짧은 요약과 원문 링크만 제공합니다.</p><p>올린 품목 파일은 이 브라우저 안에서만 읽고 어떤 서버로도 보내지 않습니다.</p></div>
+  <div><p>요약과 변경대비표는 AI 요약이며 판단은 원문 기준입니다. 공정서 본문은 싣지 않고 짧은 요약과 원문 링크만 제공합니다.</p><p>올린 품목 파일은 이 브라우저 안에서만 읽고 어떤 서버로도 보내지 않습니다.</p><p class="ver" id="ftVer" hidden></p></div>
   <div class="fb"><a href="/status">수집 현황</a><a href="/weekly/privacy">개인정보 안내</a><button type="button" data-open="maker">제작자 정보</button></div>
 </div></footer>
 <dialog id="maker" aria-labelledby="mkT">
@@ -41,9 +41,10 @@
   <img src="/img/vials.webp" alt="" loading="lazy">
   <h2 id="mkT">제작자 정보</h2>
   <p>여러 나라에 흩어진 공정서와 품질 소식을 한국어로 한곳에서 볼 수 있게 만들었습니다. 틀린 내용이나 필요한 기능을 알려주시면 반영하겠습니다.</p>
-  <dl><dt>만든 사람</dt><dd>양민수</dd><dt>메일</dt><dd id="mkMail"></dd></dl>
+  <dl><dt>만든 사람</dt><dd>양민수</dd><dt>메일</dt><dd id="mkMail"></dd><dt>버전</dt><dd id="mkV">확인 중</dd></dl>
   <a class="btn full" id="mkSend">메일로 의견 보내기</a>
   <button type="button" class="btn line full" id="mkCopy">메일 주소 복사</button>
+  <div class="vlog" id="mkVer" hidden></div>
 </dialog>
 <script src="/vendor/xlsx.full.min.js" defer></script>
 <script src="/match.js" defer></script>

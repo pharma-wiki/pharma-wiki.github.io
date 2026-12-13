@@ -322,6 +322,14 @@ dialog p{color:#4b505c;margin-top:6px}
 dialog dl{margin:18px 0 8px;display:grid;grid-template-columns:auto 1fr;gap:8px 18px}
 dialog dt{color:#5b616e}
 dialog dd{font-weight:600}
+.ver{font-size:13px;color:#7a808c}
+.vlog{margin-top:20px;border-top:1px solid #e7eaf0;padding-top:16px;font-size:14px}
+.vlog h3{font-size:15px}
+.vlog h4{font-size:14px;margin-top:12px}
+.vlog h4 span{font-weight:400;color:#5b616e;margin-left:6px}
+.vlog ul{margin:6px 0 0;padding-left:18px;color:#4b505c;list-style:disc}
+.vlog li{margin-top:4px}
+.vlog details summary{color:#1746d1;margin-top:8px}
 .x{position:absolute;right:14px;top:12px;width:40px;height:40px;border-radius:50%;background:#fff;z-index:1}
 
 @keyframes up{from{transform:translateY(24px);opacity:0}}

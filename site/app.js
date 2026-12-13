@@ -342,11 +342,23 @@ $('#searchForm').onsubmit=e=>{e.preventDefault();const r=find();if(r[0]){drop.hi
 const mail=['didandcl','naver.com'].join('@');
 $('#mkMail').textContent=mail;
 $('#mkSend').href=`mailto:${mail}?subject=${encodeURIComponent('파마위키 의견')}`;
+// 버전과 업데이트 이력(site/versions.json, 최신이 맨 앞). 못 읽어도 다른 화면에는 영향이 없다
+const vdate=s=>{const [y,m,d]=s.split('-').map(Number);return `${y}년 ${m}월 ${d}일`};
+const vlist=v=>`<ul>${v.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+const showVer=V=>{
+  if(!Array.isArray(V)||!V.length){$('#mkV').textContent='확인하지 못함';return}
+  const [c,...old]=V;
+  $('#mkV').textContent=`${c.v} (${vdate(c.date)})`;
+  $('#ftVer').textContent=`버전 ${c.v} · ${vdate(c.date)} 업데이트`;$('#ftVer').hidden=false;
+  $('#mkVer').innerHTML=`<h3>이번 업데이트</h3>${vlist(c)}${old.length?`<details><summary>지난 업데이트 ${old.length}건</summary>${old.map(v=>`<h4>${esc(v.v)} <span>${vdate(v.date)}</span></h4>${vlist(v)}`).join('')}</details>`:''}`;
+  $('#mkVer').hidden=false;
+};
 $('#mkCopy').onclick=async e=>{try{await navigator.clipboard.writeText(mail);e.target.textContent='복사했습니다'}catch{e.target.textContent='위 주소를 직접 복사해 주세요'}};
 
 const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error(`${f} ${r.status}`);return r.json()};
 (async()=>{
-  const [n,s]=await Promise.allSettled([get('/data/notices.json'),get('/data/status.json')]);
+  const [n,s,v]=await Promise.allSettled([get('/data/notices.json'),get('/data/status.json'),get('/versions.json')]);
+  showVer(v.status==='fulfilled'?v.value:null);
   if(s.status==='fulfilled')ST=s.value;
   if(n.status==='fulfilled')N=n.value.map(x=>({...x,cat:x.cat||'공정서',items:x.items||[],gen:x.gen||[],chg:x.chg||[]})).sort((a,b)=>b.posted.localeCompare(a.posted));
   else fail='소식 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.';
