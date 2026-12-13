@@ -297,7 +297,7 @@ function tally_() {
   if (!k) return;
   const by = {}, name = x => { try { return decodeURIComponent(x); } catch (e) { return x; } };
   v.slice(0, k).forEach(r => {
-    const o = by[day_(r[0])] ??= { u: 0, v: 0, n: 0, p: {} };
+    const d = day_(r[0]), o = by[d] || (by[d] = { u: 0, v: 0, n: 0, p: {} }); // Apps Script는 논리 대입(??= 같은) 문법을 읽지 못한다
     o.u += +r[3] || 0; o.v += +r[2] || 0; o.n++; o.p[r[1]] = (o.p[r[1]] || 0) + 1;
   });
   const out = book_(DAILY, DAILY_HEAD);

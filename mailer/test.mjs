@@ -217,3 +217,9 @@ test('1분에 300건이 넘는 방문 기록은 버린다', () => {
   assert.equal(w.sheets.get('방문 기록').v.length, 301);
   w.now += 60000; assert.ok(w.post({ act: 'hit', p: '/' }).ok, '다음 1분에는 다시 받는다');
 });
+
+test('Apps Script가 읽지 못하는 새 문법을 쓰지 않는다', () => {
+  // 2026-12-13: ??= 때문에 붙여 넣은 뒤 구문 오류가 났다. node는 읽어서 다른 시험으로는 잡히지 않는다
+  const bare = code.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/\?\?=|\|\|=|&&=/.test(bare), '논리 대입 문법(??=, ||=, &&=)이 있습니다');
+});
