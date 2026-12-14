@@ -197,5 +197,17 @@
     "state": "done",
     "tries": 0,
     "ver": 2
+  },
+  "gd_data0010_15323": {
+    "hash": "76fab315a283745b9e3f6d87da245af74942f316013a7d73a172f6d049f9f9b7",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "gd_data0011_16048": {
+    "hash": "aa88cfb215d1ee4cda1bcda1cd108c834b66cc8726beae20a17bddfc2f610c2a",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
   }
 }
