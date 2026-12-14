@@ -223,3 +223,10 @@ test('Apps Script가 읽지 못하는 새 문법을 쓰지 않는다', () => {
   const bare = code.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/\?\?=|\|\|=|&&=/.test(bare), '논리 대입 문법(??=, ||=, &&=)이 있습니다');
 });
+
+test('사이트에 있는 기관은 메일에도 한글 이름이 있다', () => {
+  const keys = src => Object.keys(vm.runInNewContext('(' + src.match(/const ORG\s*=\s*(\{.*?\});/s)[1] + ')'));
+  const site = keys(fs.readFileSync(new URL('../site/app.js', import.meta.url), 'utf8'));
+  const mail = keys(code);
+  assert.deepEqual(site.filter(k => !mail.includes(k)), []);
+});
