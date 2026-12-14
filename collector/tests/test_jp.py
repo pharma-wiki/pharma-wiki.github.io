@@ -20,6 +20,12 @@ def test_jp_name_pairs_from_monograph_text():
     assert d[jp.key("塩化タリウム(201Tl)注射液")] == "Thallium (201Tl) Chloride Injection"
 
 
+def test_jp_name_pairs_full_width_percent_and_slash():
+    # JP19 본문은 ％와 ／를 전각으로 쓴다. 영문 표제가 숫자로 시작하지는 않지만 ％, ／가 들어간다
+    d = jp_names.pairs("70％一硝酸イソソルビド乳糖末 \nIsosorbide Mononitrate 70％／Lactose 30％ \nO\nO\n")
+    assert d[jp.key("70％一硝酸イソソルビド乳糖末")] == "Isosorbide Mononitrate 70%/Lactose 30%"
+
+
 HEAD = "日局原案意見募集状況（日局19-2以降における改正候補）\n2026年12月現在\n新：新規収載、既：既収載改正"
 RAW = [["5", "医薬品各条", "新", "アカルボース", "2016年9月", "", "(追加標準品：アカルボース標準品)"],
        ["8", "医薬品各条", "既", "アモキシシリンカプセル", "2026年12月", "確認試験、純度試験、定\n量法", ""],
