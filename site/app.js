@@ -144,6 +144,104 @@ function calendar(root){
   root.onclick=e=>{const b=e.target.closest('.pk.on');if(b)show(+b.dataset.i)};
 }
 
+// 개정 흐름(시간축). 공정서마다 한 줄: 점은 공지, 막대는 공지일부터 시행일까지, 붉은 세로선은 오늘.
+// 품질·GMP는 시행일이 있는 소식만 아래에 줄을 따로 만든다. 색은 시행 전이거나 30일 안에 나온 소식에만 칠한다.
+// 예전 공정서 개정 레이더의 시간축(old-main 가지)을 다시 만든 것. 외부 라이브러리 없이 SVG로 그린다
+let ro=null;
+const tw=s=>[...s].reduce((w,c)=>w+(/[가-힣]/.test(c)?13.2:/[A-Z0-9·]/.test(c)?8.4:6.8),0); // 글자 폭 어림
+const cut=(s,k=16)=>[...s].length>k?[...s].slice(0,k-1).join('')+'…':s;
+function timeline(root){
+  let span=6,marks=[],pick=null,first=true;
+  const mine=n=>!!file&&hits.some(h=>h.n===n&&h.t!=='all');
+  const bar=n=>!!n.eff&&n.eff>n.posted;
+  root.innerHTML=`<div class="tlbar"><div class="seg" role="group" aria-label="보는 기간">${[[6,'6개월 전부터'],[12,'1년 전부터']].map(([m,t])=>`<button type="button" data-m="${m}" aria-pressed="${m===span}">${t}</button>`).join('')}</div>
+    <ul class="key"><li><i class="kd"></i>공지</li><li><i class="kb"></i>공지일부터 시행일까지</li><li><i class="ke"></i>시행일 추정</li><li><i class="kg"></i>지난 소식</li>${file?'<li><i class="km">내 품목</i>올린 품목에 해당</li>':''}</ul></div>
+    <div class="tl"><div class="tlab" aria-hidden="true"></div><div class="tsc"><svg role="group" aria-label="공정서별 개정 흐름"></svg><div class="tip" hidden></div></div></div>
+    <p class="tlhint">점이나 막대를 누르면 아래에 소식이 열립니다.</p><div class="due" aria-live="polite" hidden></div>`;
+  const sc=$('.tsc',root),svg=$('svg',root),lab=$('.tlab',root),tip=$('.tip',root),due=$('.due',root);
+  const draw=()=>{
+    const W=Math.max(sc.clientWidth,720),P=20,rowH=28,top=34;
+    const t0=new Date(today.getFullYear(),today.getMonth()-span,1);
+    const t1=new Date(Math.max(+today+120*864e5,...N.filter(n=>n.eff).map(n=>+day(n.eff)))+45*864e5);
+    const x=d=>P+Math.max(0,Math.min(1,(d-t0)/(t1-t0)))*(W-2*P);
+    const inside=n=>day(n.posted)>=t0||!!n.eff&&day(n.eff)>=t0;
+    const gmp=[...new Set(N.filter(n=>n.cat!=='공정서'&&n.eff&&inside(n)).map(n=>n.ph))];
+    const lanes=[...BOOKS.map(p=>({p,ns:N.filter(n=>n.ph===p&&n.cat==='공정서'&&inside(n))})),
+      ...gmp.map(p=>({p,g:1,ns:N.filter(n=>n.ph===p&&n.cat!=='공정서'&&n.eff&&inside(n))}))];
+    let y=top,bg='',L='';marks=[];
+    lanes.forEach((ln,li)=>{
+      if(ln.g&&!lanes[li-1].g){y+=28;L+=`<b class="tg" style="top:${y-22}px">품질·GMP</b>`}
+      const ms=ln.ns.filter(bar).map(n=>({ns:[n],a:x(day(n.posted)),b:x(day(n.eff)),bar:1})),dots=[];
+      // 날짜가 붙어 있어 겹치는 공지는 숫자가 적힌 점 하나로 묶는다
+      ln.ns.filter(n=>!bar(n)).sort((p,q)=>p.posted.localeCompare(q.posted)).forEach(n=>{const a=x(day(n.posted)),l=dots[dots.length-1];if(l&&a-l.a<12)l.ns.push(n);else dots.push({ns:[n],a,b:a})});
+      const rows=[];
+      [...ms,...dots].sort((p,q)=>p.a-q.a).forEach(m=>{
+        const n=m.ns[0],k=m.ns.length;
+        m.lab=k>1?(m.ns.every(z=>z.kind===n.kind)?`${n.kind} ${k}건`:`${cut(n.short||n.title,11)} 외 ${k-1}건`):cut(n.short||n.title);
+        if(m.bar&&ahead(n))m.lab+=` · D-${left(n.eff)}`;
+        m.my=m.ns.some(mine);m.hot=m.bar?ahead(n):m.ns.some(z=>left(z.posted)>=-30);
+        m.w=tw(m.lab)+(m.my?52:0);
+        m.flip=m.b+14+m.w>W-6; // 오른쪽 끝에 닿으면 글자를 왼쪽에 붙인다
+        m.s=m.flip?Math.min(m.a,m.b)-14-m.w:Math.min(m.a,m.b)-10;m.e=m.flip?Math.max(m.a,m.b)+10:m.b+14+m.w;
+        let r=rows.findIndex(z=>z<m.s-6);if(r<0){r=rows.length;rows.push(0)}rows[r]=m.e;
+        m.y=y+7+r*rowH+rowH/2;marks.push(m);
+      });
+      const h=Math.max(1,rows.length)*rowH+14;
+      bg+=`<rect x="0" y="${y}" width="${W}" height="${h}" class="ln${li%2?'':' z'}"/>`;
+      L+=`<span style="top:${y+h/2-12}px">${spine(ln.p)}</span>`;
+      y+=h;
+    });
+    const H=y+30,months=[];
+    for(let d=new Date(t0);d<=t1;d=new Date(d.getFullYear(),d.getMonth()+1,1))months.push(d);
+    const step=Math.ceil(66/((W-2*P)/months.length));
+    let g=months.map((d,i)=>{const X=x(d);return `<line x1="${X}" x2="${X}" y1="${top}" y2="${y}" class="gl${d.getMonth()?'':' yr'}"/>${i%step||X+58>W?'':`<text x="${X+4}" y="${y+19}" class="ax">${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}</text>`}`}).join('');
+    const T=x(today);
+    g+=`<line x1="${T}" x2="${T}" y1="${top-8}" y2="${y}" class="now"/><text x="${T}" y="${top-14}" text-anchor="middle" class="nowt">오늘</text>`;
+    const mk=marks.map((m,i)=>{
+      const n=m.ns[0],o=org(n.ph),c=m.hot?o.c:'#a3a9b5',Y=m.y;
+      let s=`<g class="m${m.hot?'':' old'}${pick&&m.ns.some(z=>z.id===pick)?' sel':''}" tabindex="0" role="button" data-i="${i}" aria-label="${esc(m.ns.map(z=>`${z.ph} ${z.title}, ${fmt(z.posted)} 게시${z.eff?`, ${fmt(z.eff)} 시행${z.est?' 추정':''}`:''}`).join('. '))}">`;
+      s+=`<rect class="hit" x="${m.s-4}" y="${Y-rowH/2+1}" width="${m.e-m.s+8}" height="${rowH-2}" rx="7"/>`;
+      if(m.bar){
+        s+=`<line x1="${m.a}" x2="${m.b}" y1="${Y}" y2="${Y}" stroke="${c}" class="bar${n.est?' est':''}"/>`;
+        if(day(n.posted)>=t0)s+=`<circle cx="${m.a}" cy="${Y}" r="5" class="dot" stroke="${c}"/>`;
+        s+=`<path d="M${m.b} ${Y-8}l8 8-8 8-8-8z" fill="${c}" class="dia"/>`;
+      }else s+=m.ns.length>1?`<circle cx="${m.a}" cy="${Y}" r="10" fill="${c}" class="cl"/><text x="${m.a}" y="${Y+4}" text-anchor="middle" class="cln" fill="${m.hot?o.t:'#16181d'}">${m.ns.length}</text>`:`<circle cx="${m.a}" cy="${Y}" r="5.5" class="dot" stroke="${c}"/>`;
+      let tx=m.flip?Math.min(m.a,m.b)-14:m.b+14;
+      if(m.my){const bx=m.flip?tx-46:tx;s+=`<rect x="${bx}" y="${Y-10}" width="46" height="20" rx="4" class="myb"/><text x="${bx+23}" y="${Y+4}" text-anchor="middle" class="myt">내 품목</text>`;tx+=m.flip?-52:52}
+      return s+`<text x="${tx}" y="${Y+4.5}" text-anchor="${m.flip?'end':'start'}" class="lb">${esc(m.lab)}</text></g>`;
+    }).join('');
+    svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=bg+g+mk;lab.innerHTML=L;lab.style.height=H+'px';tip.hidden=true;
+    if(first&&W>sc.clientWidth)sc.scrollLeft=T-sc.clientWidth*.35; // 좁은 화면에서는 오늘 근처부터 보이게
+    first=false;
+  };
+  const at=e=>marks[+e.target.closest?.('.m')?.dataset.i];
+  const show=m=>{
+    tip.innerHTML=m.ns.slice(0,3).map(z=>`<p>${spine(z.ph)} ${esc(z.kind)}${mine(z)?' · 내 품목':''}<b>${esc(z.title)}</b><span>${fmt(z.posted)} 게시${z.eff?` · ${fmt(z.eff)} 시행${z.est?' 추정':''}${ahead(z)?` (D-${left(z.eff)})`:''}`:''}</span></p>`).join('')+(m.ns.length>3?`<p>외 ${m.ns.length-3}건</p>`:'');
+    tip.hidden=false;
+    const W=+svg.getAttribute('width'),H=+svg.getAttribute('height'),w=tip.offsetWidth,h=tip.offsetHeight;
+    tip.style.left=Math.max(6,Math.min(Math.min(m.a,m.b)-12,W-w-6))+'px';
+    tip.style.top=(m.y+18+h<H?m.y+18:Math.max(4,m.y-18-h))+'px';
+  };
+  const choose=m=>{
+    pick=m.ns[0].id;
+    $$('.m',svg).forEach(x=>x.classList.toggle('sel',x.dataset.i===String(marks.indexOf(m))));
+    due.hidden=false;
+    due.innerHTML=m.ns.map(n=>`<a href="${link(n)}">${spine(n.ph)}<b>${esc(n.title)}</b>${mineTag(n)}${when(n)}</a>`).join('');
+  };
+  sc.onpointermove=e=>{const m=at(e);if(m)show(m);else tip.hidden=true};
+  sc.onpointerleave=()=>tip.hidden=true;
+  sc.addEventListener('focusin',e=>{const m=at(e);if(m)show(m)});
+  sc.addEventListener('focusout',()=>tip.hidden=true);
+  sc.onclick=e=>{const m=at(e);if(m)choose(m)};
+  sc.onkeydown=e=>{const m=at(e);if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(m)}};
+  $('.seg',root).onclick=e=>{const b=e.target.closest('button');if(!b)return;span=+b.dataset.m;$$('button',b.parentNode).forEach(x=>x.setAttribute('aria-pressed',x===b));first=true;draw()};
+  let w0=-1;
+  ro?.disconnect();
+  ro=new ResizeObserver(()=>{if(sc.clientWidth!==w0){w0=sc.clientWidth;draw()}});
+  ro.observe(sc);
+}
+
 // ── 화면 ─────────────────────────────────────────────
 const pages={
   home(){
@@ -157,11 +255,12 @@ const pages={
       <a class="lnk" href="/guide.html"><span class="spine" style="--c:#16181d;--t:#fff">HELP</span>처음이신가요? 이용 안내</a></div>
       <div class="mid"><div class="tabs" role="tablist" aria-label="소식 종류"></div><div class="rail"></div><button type="button" class="nx" aria-label="다음 소식 보기">›</button></div>
     </section>
+    <section class="w sec"><div class="sh"><h2>개정 흐름 한눈에 보기</h2></div><div id="tline"></div></section>
     <section class="w sec"><div class="sh"><h2>시행일이 정해진 개정</h2><a href="/pharm">시행 달력 보기</a></div>${s.length?`<div class="cards">${s.slice(0,4).map(n=>`<a class="tile" href="${link(n)}" style="--c:${org(n.ph).c}"><span class="in">${spine(n.ph)}<b>${esc(n.title)}</b></span>${art(n)}<span class="ft">${when(n)}</span></a>`).join('')}</div>`:empty('시행 예정인 개정이 없습니다.')}</section>
     <section class="w sec"><div class="sh"><h2>무엇이 어떻게 바뀌었나</h2><a href="/changes">변경대비표 전체 보기</a></div><div id="cmp"></div></section>
     <section class="w sec"><div class="sh"><h2>분야별 새 소식</h2></div><div class="lists">${Object.entries(CATS).map(([k,[c]])=>`<div><h3><a href="/${k}">${c}<span>더보기</span></a></h3><ul>${cat(c).slice(0,6).map(n=>`<li><a href="${link(n)}" title="${esc(n.title)}">${spine(n.ph)}<b>${esc(n.title)}</b><time>${fmt(n.posted)}</time></a></li>`).join('')||`<li>${empty('아직 소식이 없습니다.')}</li>`}</ul></div>`).join('')}</div></section>
     <section class="w sec"><div class="mineb"><div><h2>품목 엑셀을 올리면<br>걸리는 개정만 골라 드립니다</h2><p>파일은 이 브라우저 안에서만 읽고 어떤 서버로도 보내지 않습니다.</p><a class="btn white" href="/mine">엑셀 올리기</a><a class="btn ghost" ${TPL}>양식 받기</a></div>${img('vials')}</div></section>`;
-    hero($('.stage'));compare($('#cmp'));
+    hero($('.stage'));timeline($('#tline'));compare($('#cmp'));
     const T={'곧 시행':s,'최신 개정':cat('공정서'),'품질·GMP':cat('품질·GMP'),'DI':cat('DI')},tabs=$('.tabs'),rail=$('.rail');
     tabs.innerHTML=Object.keys(T).map(k=>`<button type="button" role="tab">${k}</button>`).join('');
     const show=k=>{
@@ -369,7 +468,7 @@ let last=null,viaLink=false;
 const here=()=>location.pathname.replace(/\/+$/,'')||'/';
 const parts=()=>here().slice(1).split('/').map(x=>{try{return decodeURIComponent(x)}catch{return x}});
 function render(){
-  clearInterval(timer);
+  clearInterval(timer);ro?.disconnect();ro=null;
   const [p='',a='']=parts();
   const t=!p?pages.home():CATS[p]?pages.list(p,unslug(a)):p==='changes'?pages.changes(a):p==='n'?pages.notice(a):p==='mine'?pages.mine():p==='weekly'?pages.mail(a):p==='status'?pages.status():p==='sources'?pages.sources():p==='help'?pages.help():pages.lost();
   document.title=t?`${t} | 파마위키`:'파마위키 | 공정서와 제약 품질 소식';
@@ -456,11 +555,25 @@ const showVer=V=>{
 };
 $('#mkCopy').onclick=async e=>{try{await navigator.clipboard.writeText(mail);e.target.textContent='복사했습니다'}catch{e.target.textContent='위 주소를 직접 복사해 주세요'}};
 
+// 머리의 오늘 날짜와 마지막으로 소식을 확인한 시각(한국 시간). 자정을 넘기면 날짜를 바꾼다
+const KST=o=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',...o});
+const ymd=d=>d.toLocaleDateString('sv',{timeZone:'Asia/Seoul'});
+function clock(){
+  const d=new Date(),t=$('#todayD');
+  t.textContent=KST({year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(d);t.dateTime=ymd(d);
+  const c=(ST?.sources||[]).filter(s=>s.mode==='auto').map(s=>s.last_success).filter(Boolean).sort().pop(),e=c&&new Date(c);
+  if(!e||isNaN(e))return;
+  $('#todayC').textContent=`${ymd(e)===ymd(d)?'오늘':fmt(ymd(e))} ${KST({hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(e)} 소식 확인`;
+  $('#todayC').hidden=false;
+}
+clock();setInterval(clock,6e4);
+
 const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error(`${f} ${r.status}`);return r.json()};
 (async()=>{
   const [n,s,v]=await Promise.allSettled([get('/data/notices.json'),get('/data/status.json'),get('/versions.json')]);
   showVer(v.status==='fulfilled'?v.value:null);
   if(s.status==='fulfilled')ST=s.value;
+  clock();
   if(n.status==='fulfilled')N=n.value.map(x=>({...x,cat:x.cat||'공정서',items:x.items||[],gen:x.gen||[],chg:x.chg||[]})).sort((a,b)=>b.posted.localeCompare(a.posted));
   else fail='소식 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.';
   hits=matchItems(items,N);strip();last=parts()[0];

@@ -67,7 +67,10 @@ time{font-variant-numeric:tabular-nums}
 .drop small{font-weight:400}
 .drop time,.drop p{color:#5b616e;font-size:13px}
 .drop p{padding:10px}
-.pill{margin-left:auto;border:1px solid #c5cad5;border-radius:99px;padding:8px 16px;font-weight:600;font-size:14px;white-space:nowrap}
+.today{margin-left:auto;text-align:right;font-size:13px;line-height:1.35;color:#5b616e;white-space:nowrap}
+.today time{display:block;font-size:14px;font-weight:700;color:#16181d}
+.today a:hover{text-decoration:underline}
+.pill{border:1px solid #c5cad5;border-radius:99px;padding:8px 16px;font-weight:600;font-size:14px;white-space:nowrap}
 .pill:hover{border-color:#16181d}
 .gnb{border-block:1px solid #e7eaf0;position:sticky;top:0;background:#fff;z-index:8}
 .gnb .w{display:flex;gap:38px;font-weight:700;font-size:17px;overflow-x:auto;scrollbar-width:none}
@@ -217,6 +220,51 @@ img{transition:transform .4s}
 .due a:hover b:first-of-type{text-decoration:underline}
 .due .when{margin-left:auto;color:#fff}
 .due .when.hot b{color:#ffc94d}
+
+/* 개정 흐름(시간축) */
+.tlbar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;background:#f1f3f8;border-radius:99px;padding:3px}
+.seg button{padding:6px 15px;border-radius:99px;font-size:14px;font-weight:600;color:#4b505c}
+.seg button[aria-pressed=true]{background:#16181d;color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#4b505c}
+.key li{display:flex;align-items:center;gap:7px}
+.key i{display:inline-block;flex:none}
+.kd{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2.5px #1746d1}
+.kb,.kg{width:28px;height:6px;border-radius:3px;background:#1746d1}
+.kg{background:#a3a9b5}
+.ke{width:28px;height:6px;background:repeating-linear-gradient(90deg,#1746d1 0 7px,transparent 0 12px)}
+.km{font-size:11px;font-weight:700;background:#16181d;color:#fff;border-radius:4px;padding:1px 5px}
+.tl{display:flex;border:1px solid #e7eaf0;border-radius:16px;overflow:hidden}
+.tlab{flex:none;width:76px;position:relative;border-right:1px solid #e7eaf0}
+.tlab span,.tlab .tg{position:absolute;left:12px}
+.tlab .tg{font-size:12px;color:#5b616e}
+.tsc{flex:1;overflow-x:auto;position:relative;scrollbar-width:thin}
+.tsc svg{display:block;font:500 13px Pretendard,"Malgun Gothic",sans-serif;letter-spacing:-.01em}
+.ln{fill:#fff}
+.ln.z{fill:#f7f8fb}
+.gl{stroke:#eceef3}
+.gl.yr{stroke:#c5cad5}
+.ax{fill:#5b616e;font-size:12px;font-variant-numeric:tabular-nums}
+.now{stroke:#e8452c;stroke-width:2}
+.nowt{fill:#c22d15;font-weight:700;font-size:12px}
+.m{cursor:pointer;outline:0}
+.hit{fill:transparent}
+.m:hover .hit,.m.sel .hit{fill:#16181d12}
+.m:focus-visible .hit{stroke:#1746d1;stroke-width:2}
+.bar{stroke-width:6;stroke-linecap:round}
+.bar.est{stroke-linecap:butt;stroke-dasharray:8 5}
+.dot{fill:#fff;stroke-width:2.5}
+.dia,.cl{stroke:#fff;stroke-width:2}
+.cln{font-size:11px;font-weight:800}
+.lb{fill:#16181d;font-weight:600}
+.m.old .lb{fill:#5b616e;font-weight:500}
+.myb{fill:#16181d}
+.myt{fill:#fff;font-size:11px;font-weight:700}
+.tip{position:absolute;z-index:3;width:max-content;max-width:320px;background:#16181d;color:#c8ccd5;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.45;pointer-events:none;box-shadow:0 8px 20px #16181d33}
+.tip p+p{margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26}
+.tip b{display:block;margin:4px 0 2px;font-size:14px;color:#fff}
+.tip span:not(.spine){display:block}
+.tlhint{font-size:13px;color:#5b616e;margin-top:8px}
 .lib{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .lib a{background:#ece6ff;border-radius:14px;padding:20px;display:grid;gap:8px;justify-items:start;align-content:start;font-size:15px;transition:transform .2s}
 .lib a:hover{transform:translateY(-4px)}
@@ -377,6 +425,8 @@ dialog dd{font-weight:600}
 .hd{flex-wrap:wrap;gap:12px;padding-block:14px}
 .logo{font-size:28px}
 .search{order:3;flex:0 0 100%;max-width:none}
+.today{order:4;flex:0 0 100%;margin:-4px 0 0;text-align:left;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}
+.pill{margin-left:auto}
 .drop time{display:none}
 .gnb .w{gap:22px;font-size:16px}
 .gnb a{line-height:48px}
@@ -425,6 +475,8 @@ dialog dd{font-weight:600}
 .rd{grid-column:2}
 .foil{grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 14px;gap:16px 12px}
 .pk i{height:50px}
+.tlab{width:64px}
+.tlab span,.tlab .tg{left:7px}
 .due{padding:8px 18px}
 .due .when{margin-left:0}
 .cover{grid-template-columns:minmax(0,1fr)}
