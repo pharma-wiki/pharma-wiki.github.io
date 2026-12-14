@@ -140,6 +140,22 @@
       "last_attempt": "2026-12-14T18:33:49+09:00",
       "last_success": "2026-12-14T18:33:49+09:00",
       "error": null
+    },
+    {
+      "id": "fda_guide",
+      "ph": "FDA",
+      "cat": "품질·GMP, DI",
+      "name": "FDA 품질 가이던스(미국 관보)",
+      "url": "https://www.federalregister.gov/agencies/food-and-drug-administration",
+      "mode": "auto"
+    },
+    {
+      "id": "eu_gmp",
+      "ph": "EU",
+      "cat": "품질·GMP, DI",
+      "name": "EU GMP 가이드(EudraLex Vol.4)",
+      "url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+      "mode": "auto"
     }
   ],
   "summary": {
