@@ -101,3 +101,13 @@ def test_eu_gmp_page_change_is_an_error_not_a_flood():
 
 def test_eu_gmp_base_file_matches_live_page_shape():
     assert len(eu_gmp.BASE) >= 30 and "20220825_gmp-an1_en_0.pdf" in eu_gmp.BASE
+
+
+def test_eu_gmp_posted_from_commission_date_in_pdf(monkeypatch):
+    pages = {eu_gmp.URL: PAGE.encode(), "https://health.ec.europa.eu/document/download/eee_en?filename=annex11_2027_en.pdf": b"%PDF-1.7 a11",
+             "https://health.ec.europa.eu/document/download/ccc_en?filename=chapter4_2027-01_en.pdf": b"%PDF-1.7 c4"}
+    texts = {b"%PDF-1.7 a11": "EUROPEAN COMMISSION\nBrussels, 23.6.2026\nC(2026) 4135 final", b"%PDF-1.7 c4": "no date here"}
+    monkeypatch.setattr(eu_gmp.pdf, "text", lambda data, n: (texts[data], False))
+    by = {e["id"]: e for e in eu_gmp.fetch("eu_gmp", get=pages.__getitem__, today=TODAY, base=BASE)[1]}
+    assert by["eugmp_annex11_2027_en"]["posted"] == "2026-06-23"
+    assert by["eugmp_chapter4_2027-01_en"]["posted"] == "2026-12-14"  # 날짜가 없으면 처음 찾은 날
