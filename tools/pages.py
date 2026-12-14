@@ -17,6 +17,7 @@ from pathlib import Path
 ROUTES = ["pharm", "gmp", "di", "changes", "mine", "status", "weekly", "weekly/privacy", "sources", "help"]
 CATS = {"pharm": "공정서", "gmp": "품질·GMP", "di": "DI"}
 SAFE = re.compile(r"^[A-Za-z0-9_-]+$")  # 폴더 이름으로 그대로 쓸 수 있는 것만 만든다
+SLUG = {"식약처": "MFDS", "PIC/S": "PICS"}  # 기관 거르기 주소. site/app.js의 SLUG와 같게
 
 
 def meta(page, title, desc):
@@ -36,9 +37,11 @@ def main(root):
     notices = json.loads((root / "data" / "notices.json").read_text(encoding="utf-8"))
     pages = {r: page for r in ROUTES}
     for key, cat in CATS.items():
-        for ph in {n["ph"] for n in notices if n.get("cat", "공정서") == cat}:
+        for ph in {SLUG.get(n["ph"], n["ph"]) for n in notices if n.get("cat", "공정서") == cat}:
             if SAFE.match(ph):
                 pages[f"{key}/{ph}"] = page
+            else:
+                print(f"경고: {key}/{ph} 주소를 만들지 못했습니다. tools/pages.py와 site/app.js의 SLUG에 영문 주소를 더하세요")
     for n in notices:
         if not SAFE.match(n["id"]):
             continue

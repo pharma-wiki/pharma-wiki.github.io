@@ -6,6 +6,8 @@ const org=p=>{const [n=p,c='#16181d',t='#fff']=ORG[p]||[];return {n,c,t}};
 const TINT={vials:'#ffe3d6',flask:'#dfe9ff',chroma:'#ece6ff',blister:'#fff0c9',books:'#d8f3e9',compare:'#e4e9f2'};
 const BOOKS=['KP','EP','BP','JP','USP'];
 const TEAM={QC:'시험과 시험기준서',QA:'변경관리와 문서',DI:'기록과 전자시스템'};
+// 기관 거르기 주소는 영문만 쓴다. 폴더 이름에 / 와 한글을 쓸 수 없어 새로고침하면 404가 났다(tools/pages.py의 SLUG와 같게)
+const SLUG={'식약처':'MFDS','PIC/S':'PICS'},slug=p=>SLUG[p]||p,unslug=s=>Object.keys(SLUG).find(k=>SLUG[k]===s)||s;
 const CATS={
   pharm:['공정서','공정서 개정','다섯 공정서의 개정 공지와 시행일입니다.'],
   gmp:['품질·GMP','품질·GMP 소식','식약처 지침과 해외 규제기관의 GMP 소식입니다.'],
@@ -175,7 +177,7 @@ const pages={
     if(!orgs.includes(f))f='';
     view.innerHTML=`<div class="w page"><header class="ph"><h1>${h}</h1><p>${d}</p></header>
       ${key==='pharm'?'<section id="cal" aria-label="시행 달력"></section>':''}
-      <nav class="chips" aria-label="출처 고르기"><a href="/${key}"${f?'':' aria-current="true"'}>전체 ${all.length}</a>${orgs.map(p=>`<a href="/${key}/${encodeURIComponent(p)}"${f===p?' aria-current="true"':''}>${spine(p)} ${org(p).n} ${all.filter(n=>n.ph===p).length}</a>`).join('')}</nav>
+      <nav class="chips" aria-label="출처 고르기"><a href="/${key}"${f?'':' aria-current="true"'}>전체 ${all.length}</a>${orgs.map(p=>`<a href="/${key}/${encodeURIComponent(slug(p))}"${f===p?' aria-current="true"':''}>${spine(p)} ${org(p).n} ${all.filter(n=>n.ph===p).length}</a>`).join('')}</nav>
       <ul class="rows">${all.filter(n=>!f||n.ph===f).map(row).join('')||`<li>${empty('아직 소식이 없습니다.')}</li>`}</ul>
       ${key==='di'?`<section class="sec"><div class="sh"><h2>늘 찾아보는 기본 지침</h2></div><div class="lib">${LIB.map(([p,t,y,s,u])=>`<a href="${u}" target="_blank" rel="noopener">${spine(p)}<b>${t}</b><span>${s}</span><time>${fmt(y)} 발행</time></a>`).join('')}</div></section>`:''}</div>`;
     if(key==='pharm')calendar($('#cal'));
@@ -365,7 +367,7 @@ const parts=()=>here().slice(1).split('/').map(x=>{try{return decodeURIComponent
 function render(){
   clearInterval(timer);
   const [p='',a='']=parts();
-  const t=!p?pages.home():CATS[p]?pages.list(p,a):p==='changes'?pages.changes(a):p==='n'?pages.notice(a):p==='mine'?pages.mine():p==='weekly'?pages.mail(a):p==='status'?pages.status():p==='sources'?pages.sources():p==='help'?pages.help():pages.lost();
+  const t=!p?pages.home():CATS[p]?pages.list(p,unslug(a)):p==='changes'?pages.changes(a):p==='n'?pages.notice(a):p==='mine'?pages.mine():p==='weekly'?pages.mail(a):p==='status'?pages.status():p==='sources'?pages.sources():p==='help'?pages.help():pages.lost();
   document.title=t?`${t} | 파마위키`:'파마위키 | 공정서와 제약 품질 소식';
   const c=N.find(n=>n.id===a)?.cat,on=p==='n'?Object.keys(CATS).find(k=>CATS[k][0]===c)||'n':p;
   $$('#gnb a').forEach(x=>x.getAttribute('href')==='/'+on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
@@ -400,7 +402,8 @@ history.scrollRestoration='manual'; // 보던 자리는 go()가 되돌린다
 // 주간 메일 안내는 /weekly다. /mail은 GitHub Pages가 mail.html(신청 양식)로 연결한다
 function tidy(){
   const old=/^#\//.test(location.hash),p=old?location.hash.slice(1).replace(/^\/mail(?=\/|$)/,'/weekly'):location.pathname;
-  const to=(p.replace(/\/+$/,'')||'/')+(old?'':location.hash);
+  // 예전 기관 주소(/gmp/PIC%2FS, /gmp/식약처)는 영문 주소로 바꾼다
+  const to=(p.replace(/\/+$/,'')||'/').replace(/^(\/[^/]+\/)([^/]+)$/,(s,a,b)=>{if(!CATS[a.slice(1,-1)])return s;let d=b;try{d=decodeURIComponent(b)}catch{}return SLUG[d]?a+SLUG[d]:s})+(old?'':location.hash);
   if(to!==location.pathname+location.hash)history.replaceState(null,'',to);
 }
 tidy();
