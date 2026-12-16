@@ -127,7 +127,7 @@
     "note": "손으로 넣은 ichq1과 같은 글"
   },
   "ich_key-outcomes-of-ich-53-assembly-in-prague": {
-    "hash": "37cb4714dc81a656bebb409741fb5c3777966b730ddf20310efeb4e90f66fcfa",
+    "hash": "b6b8d04d6c1c25b6e0557a5532ed0602036445cbcbed90c5be4b31762cef5ad3",
     "state": "done",
     "tries": 0,
     "ver": 2
@@ -230,6 +230,12 @@
   },
   "eugmp_c2026-4135_en_act_en": {
     "hash": "2d9decf4257f387745bdcb5cefea717d7f8fb9dd8c067dd546a4a6196f431861",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "ich_draft-ich-q3c-r10-and-s13-endorsed-at-step2": {
+    "hash": "358029c89d44eca927df7a8d975070a17c76d94801db751dc33e072d29e58926",
     "state": "done",
     "tries": 0,
     "ver": 2
