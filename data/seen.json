@@ -127,7 +127,7 @@
     "note": "손으로 넣은 ichq1과 같은 글"
   },
   "ich_key-outcomes-of-ich-53-assembly-in-prague": {
-    "hash": "b6b8d04d6c1c25b6e0557a5532ed0602036445cbcbed90c5be4b31762cef5ad3",
+    "hash": "06de80612e0e8fc0738ffa8101fe7cf524f9b39b0a35e0edd9ca92a0f69f4a35",
     "state": "done",
     "tries": 0,
     "ver": 2
@@ -235,7 +235,13 @@
     "ver": 2
   },
   "ich_draft-ich-q3c-r10-and-s13-endorsed-at-step2": {
-    "hash": "358029c89d44eca927df7a8d975070a17c76d94801db751dc33e072d29e58926",
+    "hash": "04057793413e3482e2646003df45a863a38a4845fa7fc640506b37c71dcb409a",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
+  },
+  "fda_2026-25598": {
+    "hash": "c5bfb44d7b49601fc469e75ab5272f7d6f686595dab9353fb3879b8af1f175f0",
     "state": "done",
     "tries": 0,
     "ver": 2
