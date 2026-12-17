@@ -245,5 +245,11 @@
     "state": "done",
     "tries": 0,
     "ver": 2
+  },
+  "ema_guidance-good-manufacturing-practice-good-distribution-practice-questions-answer": {
+    "hash": "cbf4c7c15d3777242ebd2f3f132e6ea84b78a2e8318907a4d000ec7c76332d85",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
   }
 }
