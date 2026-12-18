@@ -251,5 +251,11 @@
     "state": "done",
     "tries": 0,
     "ver": 2
+  },
+  "jp_notice_000283950": {
+    "hash": "dbcb14db8f31147394e764c5de70f4936f55f97bd07e3ffae2feac0f8806f23a",
+    "state": "done",
+    "tries": 0,
+    "ver": 2
   }
 }
