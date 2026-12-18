@@ -25,7 +25,10 @@ ERA = {"令和": 2018, "平成": 1988}
 # 같은 원문이라도 요약 규칙을 바꾸면 올린다. 해시에 들어가 이 출처의 소식만 다시 요약한다
 REV = 2
 HINT = ("이 공지의 원문은 일본어입니다. items의 name_ko에는 한국어로 옮기지 말고 원문에 적힌 일본어 품목명(의약품각조 표제)을 글자 그대로 씁니다. "
-        "gen의 name도 원문의 일본어 표기 그대로 씁니다. 원문에 품목이 나열되어 있으면 빠뜨리지 않습니다.")
+        "gen의 name도 원문의 일본어 표기 그대로 씁니다. 원문에 품목이 나열되어 있으면 빠뜨리지 않습니다. "
+        "일본어를 그대로 두는 곳은 이 두 칸뿐입니다. title, head, sum, todo와 chg의 name, before, after는 모두 한국어로 쓰고 가나와 한자를 남기지 않습니다. "
+        "품목명은 한국어로 읽은 이름(예: シンバスタチン → 심바스타틴, プランルカストカプセル → 프란루카스트 캡슐), "
+        "시험법과 총칙은 대한민국약전 용어(예: 溶出試験法 → 용출시험법, 通則 → 통칙)로 옮기고, 〈6.10〉 같은 번호는 그대로 둡니다.")
 KANJI_NO = dict(zip("一二三四五六七八九", range(1, 10)))
 KANJI = re.compile(r"[぀-ヿ一-鿿]")
 
@@ -166,7 +169,10 @@ def finish(n, entry, translate):
     """
     names = [i[0] or i[1] for i in n["items"]]
     gens = [_split(g) for g in n["gen"]]
-    terms = sorted({s for s in names if KANJI.search(s) and key(s) not in NAMES} | {g for g, _ in gens if KANJI.search(g)})
+    # 변경대비표 이름도 AI가 일본어로 남기는 일이 있어 한국어로 옮긴다(2026-12 화면에 일본어로 보였다)
+    rows = [_split(c["k"]) for c in n.get("chg", [])]
+    terms = sorted({s for s in names if KANJI.search(s) and key(s) not in NAMES}
+                   | {g for g, _ in gens if KANJI.search(g)} | {k for k, _ in rows if KANJI.search(k)})
     t = translate(terms) if terms else {}
     items = []
     for name, (_, _, change) in zip(names, n["items"]):
@@ -176,3 +182,8 @@ def finish(n, entry, translate):
         items.append([name, "", change])
     n["items"] = items
     n["gen"] = [((t.get(g) or {}).get("ko") or g) + rest for g, rest in gens]
+    for c, (k, rest) in zip(n.get("chg", []), rows):
+        c["k"] = ((t.get(k) or {}).get("ko") or k) + rest
+    left = [s for s in [n.get("sum") or ""] + [c.get(f) or "" for c in n.get("chg", []) for f in ("k", "a", "b")] if re.search(r"[぀-ヿ]", s)]
+    if left:
+        print(f"::warning::{entry.get('id', '')} 요약에 일본어가 남았습니다: {left[0][:80]}")

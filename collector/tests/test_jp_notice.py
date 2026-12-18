@@ -100,6 +100,24 @@ def test_finish_gives_english_titles():
     assert n["gen"] == ["붕해시험법 (오탈자 정정)", "9.41 試薬・試液"]
 
 
+def test_finish_puts_change_table_names_in_korean():
+    n = {"items": [], "gen": [], "chg": [{"k": "シンバスタチン", "a": None, "b": "정정"}, {"k": "通則 8の条 (원자량표)", "a": None, "b": "개정"},
+                                         {"k": "未知の試験法", "a": None, "b": "신설"}, {"k": "정량법", "a": None, "b": "정정"}]}
+    asked = []
+
+    def translate(terms):
+        asked.extend(terms)
+        return {"シンバスタチン": {"en": "Simvastatin", "ko": "심바스타틴"}, "通則 8の条": {"en": None, "ko": "통칙 제8조"}}
+    jn.finish(n, {}, translate)
+    assert "정량법" not in asked and "通則 8の条" in asked
+    # 옮기지 못한 이름은 일본어 그대로 둔다
+    assert [c["k"] for c in n["chg"]] == ["심바스타틴", "통칙 제8조 (원자량표)", "未知の試験法", "정량법"]
+
+
+def test_hint_asks_for_korean_outside_item_names():
+    assert "chg" in jn.HINT and "한국어" in jn.HINT
+
+
 def mail_entry(ph, title, body=""):
     return {"ph": ph, "title": title, "body": body}
 
