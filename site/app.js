@@ -353,7 +353,7 @@ const pages={
     return '주간 메일 받기';
   },
   status(){
-    const state=s=>s.mode!=='auto'?'자동 수집 준비 중':s.error?`<b class="bad">실패</b> ${esc(s.error)}`:!s.last_attempt?'첫 수집 전':stale(s)?'<b class="bad">중단 의심</b>':'정상';
+    const state=s=>s.mode!=='auto'?'자동 수집 준비 중':s.error?`<b class="bad">실패</b> ${esc(plain(s.error))}`:!s.last_attempt?'첫 수집 전':stale(s)?'<b class="bad">중단 의심</b>':'정상';
     view.innerHTML=`<div class="w page"><header class="ph"><h1>수집 현황</h1><p>출처마다 마지막으로 확인한 시각과 실패 여부를 그대로 보여 드립니다.</p></header>${warnings().map(m=>`<p class="err">${esc(m)}</p>`).join('')}
       <div class="scroll"><table class="stt"><thead><tr><th>기관</th><th>출처</th><th>분야</th><th>방식</th><th>마지막 확인</th><th>상태</th></tr></thead><tbody>${(ST?.sources||[]).map(s=>`<tr><td>${spine(s.ph)}</td><td><a href="${safe(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></td><td>${esc(s.cat||'')}</td><td>${s.mode==='auto'?'하루 네 번 자동':'손으로 정리'}</td><td>${s.mode==='auto'?stamp(s.last_success)||'아직 없음':fmt(s.last_success)}</td><td>${state(s)}</td></tr>`).join('')}</tbody></table></div>
       ${ST?.summary?.pending?`<p>요약을 기다리는 소식이 ${+ST.summary.pending}건 있습니다. 다음 수집 때 이어서 요약합니다.</p>`:''}${why()}</div>`;
@@ -445,12 +445,20 @@ const why=()=>`<section class="sec doc help"><h2>출처를 고른 이유</h2>
 // ── 수집 실패 알림 ────────────────────────────────────
 // 실패 기록이 없어도 이틀 넘게 성공하지 못했으면 수집이 멈춘 것으로 본다
 const stale=s=>s.last_attempt&&(!s.last_success||Date.now()-new Date(s.last_success)>48*36e5);
+// status.json의 오류는 프로그램이 남긴 말이라, 화면에는 알아듣기 쉬운 말로 바꿔 보인다. 원래 말은 status.json과 실행 기록에 남는다
+function plain(e){
+  const [,k,m]=String(e||'').match(/^(\w+): ([\s\S]*)$/)||[,'',String(e||'')],h=m.match(/HTTP Error (\d+)/);
+  if(m.startsWith('첨부 처리 실패'))return '첨부 파일을 읽지 못했습니다';
+  if(h)return `서버가 오류를 돌려줬습니다(HTTP ${h[1]})`;
+  if(/^(URLError|TimeoutError|Connection\w*Error|RemoteDisconnected|OSError)$/.test(k))return '서버에 접속하지 못했습니다';
+  return /[가-힣]/.test(m)?m:'내용을 읽지 못했습니다';
+}
 function warnings(){
   const m=[];
   if(fail)m.push(fail);
   if(!ST)m.push('수집 상태 파일을 읽지 못했습니다. 소식이 최신이 아닐 수 있습니다.');
-  (ST?.sources||[]).filter(s=>s.mode==='auto').forEach(s=>{if(s.error)m.push(`${s.name} 수집 실패: ${s.error}`);else if(stale(s))m.push(`${s.name}: 이틀 넘게 수집되지 않았습니다.`)});
-  if(ST?.summary?.error)m.push(`요약 작성 실패: ${ST.summary.error}`);
+  (ST?.sources||[]).filter(s=>s.mode==='auto').forEach(s=>{if(s.error)m.push(`${s.name}: ${plain(s.error)}. ${s.last_success?`마지막 확인 ${stamp(s.last_success)}`:'아직 확인한 적 없음'}`);else if(stale(s))m.push(`${s.name}: 이틀 넘게 수집되지 않았습니다.`)});
+  if(ST?.summary?.error)m.push('AI 요약을 만들지 못했습니다. 다음 수집 때 다시 시도합니다.');
   return m;
 }
 function strip(){
