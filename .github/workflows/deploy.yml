@@ -39,7 +39,7 @@ jobs:
           test "$(grep -c "?v=$v" _site/index.html)" = 4
           python3 tools/pages.py _site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: _site
       # 방금 올린 파일이 조회에 늦게 잡혀 실패하는 일이 있어, 실패하면 기다렸다 한 번 더 한다
